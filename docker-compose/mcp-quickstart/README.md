@@ -39,8 +39,8 @@ prints the owner login.
 - `curl` and `openssl`
 - Ports `8060`, `8080` and `8090` free
 
-The DVARA images are `linux/amd64`. On Apple Silicon, Docker Desktop runs them under emulation,
-so the first start takes longer.
+The DVARA images are multi-architecture, so an Apple Silicon Mac runs the arm64 image natively. To force
+amd64, set `DOCKER_DEFAULT_PLATFORM=linux/amd64`; it then runs under emulation, and the first start is slower.
 
 ## What `start.sh` does
 

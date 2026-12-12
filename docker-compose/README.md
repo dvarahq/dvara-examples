@@ -94,9 +94,9 @@ The earlier public/private split is gone with them: there are no `-ee` image var
 
 ### Platform
 
-The published images today are **`linux/amd64` only** — every Dvara service in these compose files carries an explicit `platform: linux/amd64` line so `docker compose pull` works out of the box on Apple Silicon (M-series Macs) and ARM-based cloud instances (Graviton, Ampere). On those hosts Docker runs the images under Rosetta / QEMU emulation — slower than native but functional. On Intel / AMD hosts the line is a no-op.
+The images are multi-architecture (`linux/amd64` and `linux/arm64`) since 1.14.0, and these compose files name no platform. Docker pulls the image for your host: an Apple Silicon Mac or an ARM cloud instance (Graviton, Ampere) runs the arm64 image natively.
 
-Native ARM builds are a planned follow-up. Once they land you can remove the `platform:` lines or leave them in place — the explicit pin still works against multi-arch manifests, it just stops being load-bearing.
+To force the amd64 image on an arm64 host, set `DOCKER_DEFAULT_PLATFORM=linux/amd64` before `docker compose up`. It then runs under emulation, and the first start is slower.
 
 Tags: `latest` (current release) or a version tag (e.g. `1.16.0`).
 
