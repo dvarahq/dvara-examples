@@ -35,7 +35,6 @@ services:
 
   dvara-flightdeck:
     image: ghcr.io/dvarahq/dvara-flightdeck:1.16.0
-    platform: linux/amd64
     pull_policy: always
     ports:
       - "8090:8090"
@@ -81,12 +80,11 @@ services:
       test: ["CMD", "curl", "-sf", "http://localhost:8090/actuator/health/liveness"]
       interval: 15s
       timeout: 5s
-      # Up to two minutes for the first start: on Apple Silicon the amd64 image runs emulated.
+      # Up to two minutes for the first start, on a slow host or under emulation.
       start_period: 120s
       retries: 3
   dvara-gateway:
     image: ghcr.io/dvarahq/dvara-gateway:1.16.0
-    platform: linux/amd64
     pull_policy: always
     ports:
       - "8080:8080"
@@ -150,7 +148,7 @@ services:
       test: ["CMD", "curl", "-sf", "http://localhost:8080/actuator/health"]
       interval: 15s
       timeout: 5s
-      # Up to two minutes for the first start: on Apple Silicon the amd64 image runs emulated.
+      # Up to two minutes for the first start, on a slow host or under emulation.
       start_period: 120s
       retries: 3
 

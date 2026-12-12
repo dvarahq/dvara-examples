@@ -28,7 +28,6 @@ services:
 
   dvara-flightdeck:
     image: ghcr.io/dvarahq/dvara-flightdeck:1.16.0
-    platform: linux/amd64
     pull_policy: missing
     ports:
       - "8090:8090"
@@ -78,12 +77,11 @@ services:
       test: ["CMD", "curl", "-sf", "http://localhost:8090/actuator/health/liveness"]
       interval: 15s
       timeout: 5s
-      # Up to two minutes for the first start: on Apple Silicon the amd64 image runs emulated.
+      # Up to two minutes for the first start, on a slow host or under emulation.
       start_period: 120s
       retries: 3
   dvara-gateway:
     image: ghcr.io/dvarahq/dvara-gateway:1.16.0
-    platform: linux/amd64
     # `missing` pulls once on first `compose up` and reuses the local image
     # on every subsequent run — friendlier on flaky networks / repeat
     # evaluation. Use `pull_policy: always` for any non-evaluation
@@ -152,7 +150,7 @@ services:
       test: ["CMD", "curl", "-sf", "http://localhost:8080/actuator/health/liveness"]
       interval: 15s
       timeout: 5s
-      # Up to two minutes for the first start: on Apple Silicon the amd64 image runs emulated.
+      # Up to two minutes for the first start, on a slow host or under emulation.
       start_period: 120s
       retries: 3
 
