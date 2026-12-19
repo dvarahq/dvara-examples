@@ -31,11 +31,11 @@ Or run a single blueprint:
 
 ## 2. Run With Live DVARA Open Source AI Gateway (PII Redaction + Tamper-Evident Audit)
 
-Start the bundled DVARA Open Source AI Gateway (`ghcr.io/dvarahq/dvara-gateway-oss:1.13.0`, Mock provider, no external API key required):
+Start the bundled DVARA Open Source AI Gateway (`ghcr.io/dvarahq/dvara-ai-gateway:1.44.0`, Mock provider, no external API key required):
 
 ```bash
 cd blueprints
-docker run --rm ghcr.io/dvarahq/dvara-gateway-oss:1.13.0 \
+docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.44.0 \
   --generate-key --name blueprints-demo --workspace blueprints
 cp .env.example .env
 # Paste the printed sha256:... hash into DVARA_KEY_HASH and a 32+ char secret into DVARA_AUDIT_HMAC_SECRET
