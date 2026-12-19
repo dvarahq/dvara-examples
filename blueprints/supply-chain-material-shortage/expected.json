@@ -1,0 +1,15 @@
+{
+  "order": "WO-41",
+  "materials": {
+    "bracket": {
+      "required": 50,
+      "available": 50,
+      "short": 0
+    },
+    "bolt": {
+      "required": 100,
+      "available": 110,
+      "short": 0
+    }
+  }
+}

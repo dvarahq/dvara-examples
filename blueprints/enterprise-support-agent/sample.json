@@ -1,0 +1,22 @@
+{
+  "ticket": "T101",
+  "channel": "chat",
+  "topic": "order-status",
+  "verified": true,
+  "account_specific": true,
+  "severity": "normal",
+  "age_minutes": 18,
+  "sla_minutes": 60,
+  "repeat_count": 0,
+  "asof": "2026-12-12",
+  "articles": [
+    {
+      "topic": "order-status",
+      "team": "fulfillment",
+      "id": "KB31",
+      "expires": "2027-06-01",
+      "approved": true,
+      "reply": "Open Orders and select Track shipment to see your latest delivery update."
+    }
+  ]
+}
