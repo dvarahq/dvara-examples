@@ -1,0 +1,27 @@
+{
+  "healthcare-prior-auth": {
+    "industry": "Healthcare",
+    "title": "Prior Authorization & Referral Triage",
+    "path": "healthcare-prior-auth"
+  },
+  "banking-business-kyc": {
+    "industry": "Banking",
+    "title": "Business KYC & Ownership Verification",
+    "path": "banking-business-kyc"
+  },
+  "finance-invoice-match": {
+    "industry": "Finance",
+    "title": "Supplier Invoice Match & Reconciliation",
+    "path": "finance-invoice-match"
+  },
+  "supply-chain-material-shortage": {
+    "industry": "Supply Chain",
+    "title": "Production Material Shortage Check",
+    "path": "supply-chain-material-shortage"
+  },
+  "enterprise-support-agent": {
+    "industry": "Enterprise Ops",
+    "title": "Policy-Grounded Support Triage Agent",
+    "path": "enterprise-support-agent"
+  }
+}

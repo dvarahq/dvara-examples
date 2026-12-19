@@ -1,0 +1,18 @@
+{
+  "order": "WO-41",
+  "units": 30,
+  "components": [
+    {
+      "part": "bracket",
+      "per_unit": 2,
+      "on_hand": 60,
+      "reserved": 10
+    },
+    {
+      "part": "bolt",
+      "per_unit": 4,
+      "on_hand": 120,
+      "reserved": 10
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "po": "PO1",
+  "receipt_po": "PO1",
+  "invoice_po": "PO1",
+  "units": 5,
+  "received": 4,
+  "ordered": 10,
+  "unit_price": 2400,
+  "total": 12000,
+  "duplicate": false
+}

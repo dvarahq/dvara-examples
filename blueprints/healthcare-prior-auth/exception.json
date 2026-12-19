@@ -1,0 +1,13 @@
+{
+  "required": [
+    "order",
+    "referral"
+  ],
+  "attached": [
+    "order",
+    "referral"
+  ],
+  "service": "S1",
+  "order_service": "S1",
+  "urgent": true
+}

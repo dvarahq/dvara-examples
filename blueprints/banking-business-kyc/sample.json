@@ -1,0 +1,12 @@
+{
+  "id": "REG1",
+  "registry_id": "REG1",
+  "name": "Demo Co",
+  "registry_name": "Demo Co",
+  "expiry": "2027-05-01",
+  "asof": "2026-12-01",
+  "files": [
+    "registration",
+    "ownership"
+  ]
+}
