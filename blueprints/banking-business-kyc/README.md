@@ -1,4 +1,4 @@
-# Business Kyc
+# Business KYC & Ownership Verification
 
 Reconcile company identity and expiry against registration and ownership evidence.
 
@@ -9,4 +9,4 @@ Run from this directory with synthetic inputs.
 
 [Sample input](sample.json) defines the JSON keys and types. [Expected fields](expected.json) are checked by the suite. [Exception input](exception.json) must return REVIEW. Amounts are integer minor units unless a different unit is named. Dates use ISO format. Rules and thresholds are examples for evaluation.
 
-[Workflow logic](workflow.py) · [Dvara agent](agent.yaml) · [Shared runtime](../README.md)
+[Workflow logic](workflow.py) · [DVARA reference agent spec](agent.yaml) · [Live DVARA Gateway setup](../README.md)

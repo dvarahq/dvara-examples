@@ -1,0 +1,32 @@
+providers:
+  - type: mock
+
+workspaces:
+  - id: blueprints
+    metadata:
+      pii.action: REDACT
+      guardrail.action: BLOCK
+
+routes:
+  - id: local-mock
+    model: "mock*"
+    provider: mock
+
+api_keys:
+  - key_hash: ${DVARA_KEY_HASH}
+    name: blueprints-demo
+    workspace: blueprints
+
+policies:
+  - id: approved-models-only
+    workspace: blueprints
+    status: ACTIVE
+    dsl: |
+      version: "1"
+      rules:
+        - id: deny-unapproved
+          conditions:
+            model:
+              denylist: [mock/unapproved]
+          action: DENY
+          deny_message: "mock/unapproved is not an approved model"

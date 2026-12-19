@@ -1,0 +1,19 @@
+name: Verify Blueprints
+
+on:
+  push:
+    branches: [main]
+    paths: ['blueprints/**']
+  pull_request:
+    paths: ['blueprints/**']
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run blueprint verification suite
+        run: python3 -B blueprints/verify.py

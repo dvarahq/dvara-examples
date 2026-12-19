@@ -1,4 +1,4 @@
-# Material Shortage
+# Production Material Shortage Check
 
 Check whether unreserved components cover a planned production run.
 
@@ -13,6 +13,6 @@ bash blueprints/supply-chain-material-shortage/run.sh
 bash blueprints/supply-chain-material-shortage/run.sh blueprints/supply-chain-material-shortage/exception.json
 ```
 
-Copy [sample.json](sample.json) to try your own scenario. Pass the copy as the argument after `local`. Compare the sample output with [expected.json](expected.json). See the [runtime guide](../README.md) for setup.
+Copy [sample.json](sample.json) to try your own scenario. Pass the copy path as the first argument to `./run.sh`. Compare the sample output with [expected.json](expected.json). See the [Live DVARA Gateway setup](../README.md) for running through DVARA AI Gateway.
 
-[Amoga’s production planning example](https://amoga.io/applications/production-planning) inspired this scenario. The checks and sample data are Dvara examples. They perform no external actions.
+The checks and sample data are DVARA examples. They perform no external actions.

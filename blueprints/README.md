@@ -1,37 +1,62 @@
-# DVARA Industry AI Agent Blueprints
+# DVARA Enterprise Agent Blueprints
 
-Clone-and-run enterprise AI agent blueprints built for the **DVARA Enterprise AI Agent Platform**.
+Five runnable industry blueprints that pair **deterministic decision-routing starters** (pure Python stdlib, strict schema validation, SHA-256 input digest) with a **live DVARA Open Source AI Gateway stack** (`docker-compose.yml` + `gateway.yaml`) configured for `pii.action: REDACT`, `guardrail.action: BLOCK`, policy checks, and HMAC-signed tamper-evident audit logs.
 
-Every blueprint uses deterministic rules, strict schema validation, SHA-256 request digests, and synthetic fixtures to demonstrate **safe `DRAFT` vs. human-escalated `REVIEW` routing**—with zero API keys required to test locally.
+## Included Blueprints
 
-## Flagship Blueprints
+| Blueprint | Industry | What It Checks |
+|---|---|---|
+| [`healthcare-prior-auth`](./healthcare-prior-auth) | Healthcare | Prior Authorization & Referral Triage |
+| [`banking-business-kyc`](./banking-business-kyc) | Banking | Business KYC & Ownership Verification |
+| [`finance-invoice-match`](./finance-invoice-match) | Finance | Supplier Invoice Match & Reconciliation |
+| [`supply-chain-material-shortage`](./supply-chain-material-shortage) | Supply Chain | Production Material Shortage Check |
+| [`enterprise-support-agent`](./enterprise-support-agent) | Enterprise Ops | Policy-Grounded Support Triage Agent |
 
-| Industry | Blueprint | Run Happy Path (`DRAFT`) | Run Exception / Review Path (`REVIEW`) |
-|---|---|---|---|
-| **Healthcare** | [Prior Authorization & Referral Triage](healthcare-prior-auth/README.md) | `bash blueprints/healthcare-prior-auth/run.sh` | `bash blueprints/healthcare-prior-auth/run.sh blueprints/healthcare-prior-auth/exception.json` |
-| **Banking** | [Business KYC & Ownership Verification](banking-business-kyc/README.md) | `bash blueprints/banking-business-kyc/run.sh` | `bash blueprints/banking-business-kyc/run.sh blueprints/banking-business-kyc/exception.json` |
-| **Finance** | [Supplier Invoice Match & Reconciliation](finance-invoice-match/README.md) | `bash blueprints/finance-invoice-match/run.sh` | `bash blueprints/finance-invoice-match/run.sh blueprints/finance-invoice-match/exception.json` |
-| **Supply Chain** | [Production Material Shortage Check](supply-chain-material-shortage/README.md) | `bash blueprints/supply-chain-material-shortage/run.sh` | `bash blueprints/supply-chain-material-shortage/run.sh blueprints/supply-chain-material-shortage/exception.json` |
-| **Enterprise Ops** | [Policy-Grounded Support Triage Agent](enterprise-support-agent/README.md) | `bash blueprints/enterprise-support-agent/run.sh` | `bash blueprints/enterprise-support-agent/run.sh blueprints/enterprise-support-agent/exception.json` |
+## 1. Quick Offline Verification (No Docker Required)
 
-## Quick Start (60 Seconds)
-
-Requires Python 3.10+.
+Run all 5 blueprints (10 test cases: `sample.json` + `exception.json`) with zero dependencies:
 
 ```bash
-git clone https://github.com/dvarahq/dvara-examples.git
-cd dvara-examples
-
-# Run any blueprint (happy path -> DRAFT)
-bash blueprints/banking-business-kyc/run.sh
-
-# Run the exception case (triggers human REVIEW with explicit reasons)
-bash blueprints/banking-business-kyc/run.sh blueprints/banking-business-kyc/exception.json
-
-# Verify all 5 blueprints at once
 python3 -B blueprints/verify.py
 ```
 
-## Connect to DVARA in Production
+Or run a single blueprint:
 
-When you are ready to govern live model calls, MCP tools, Knowledge Hub RAG, FinOps budgets, human approvals, and tamper-evident HMAC audit records, pair these blueprints with the [DVARA Quickstart](https://dvarahq.com/docs/quickstart) or explore the [Blueprints Gallery](https://dvarahq.com/blueprints).
+```bash
+./blueprints/healthcare-prior-auth/run.sh
+./blueprints/banking-business-kyc/run.sh blueprints/banking-business-kyc/exception.json
+```
+
+> **Strict schema check:** Inputs are validated strictly against each blueprint's `sample.json` (required keys, no unexpected keys, matching types, and `YYYY-MM-DD` date strings). Invalid inputs return `route: "REVIEW"` with the validation reason instead of crashing.
+
+## 2. Run With Live DVARA Open Source AI Gateway (PII Redaction + Tamper-Evident Audit)
+
+Start the bundled DVARA Open Source AI Gateway (`ghcr.io/dvarahq/dvara-gateway-oss:1.13.0`, Mock provider, no external API key required):
+
+```bash
+cd blueprints
+docker run --rm ghcr.io/dvarahq/dvara-gateway-oss:1.13.0 \
+  --generate-key --name blueprints-demo --workspace blueprints
+cp .env.example .env
+# Paste the printed sha256:... hash into DVARA_KEY_HASH and a 32+ char secret into DVARA_AUDIT_HMAC_SECRET
+docker compose up -d
+curl http://localhost:8080/actuator/health
+```
+
+Then run any blueprint with `DVARA_BASE_URL` and `DVARA_API_KEY` set:
+
+```bash
+export DVARA_BASE_URL=http://localhost:8080/v1
+export DVARA_API_KEY='gw_<your-generated-key>'
+./healthcare-prior-auth/run.sh
+```
+
+The runner sends a governed `/v1/chat/completions` call through DVARA, prints the redacted model reply and `response_id`, and writes an HMAC-signed entry to the audit log. Verify the tamper-evident hash chain:
+
+```bash
+docker compose exec dvara-gateway --verify-audit --audit-file /var/log/dvara/audit.jsonl
+```
+
+## Reference Agent Spec (`agent.yaml`)
+
+Each blueprint includes an `agent.yaml` reference specification showing how the workflow maps onto DVARA AgentRun. Full AgentRun, MCPRun, and Flightdeck controls are part of DVARA Enterprise.
