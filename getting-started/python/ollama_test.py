@@ -1,4 +1,8 @@
-"""Local models — use Ollama through Dvara (no API key needed)."""
+"""Local models — use Ollama through Dvara (no provider key needed).
+
+The name is for the open-source stack in docker-compose/ollama. On a stack with Flightdeck,
+send the name you added to the cluster, such as llama3.2.
+"""
 import os
 
 from openai import OpenAI

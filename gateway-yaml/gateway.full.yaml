@@ -53,13 +53,12 @@ routes:
     provider: gemini
 
 api_keys:
-  - key: ${MY_GATEWAY_KEY}                 # static key from env var
-    tenant: production
-    scopes: [completions:write]
-
-  - generate: true                         # auto-generate, printed at startup
-    tenant: development
+  - key_hash: ${PROD_KEY_HASH}             # sha256:..., never the key itself
+    name: prod-key
+    workspace: production
+  - key_hash: ${DEV_KEY_HASH}
     name: dev-key
+    workspace: development
 
 rate_limits:
   requests_per_minute: 600

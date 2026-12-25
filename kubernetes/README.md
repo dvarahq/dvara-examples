@@ -1,5 +1,10 @@
 # Kubernetes — Helm chart reference values
 
+> **These examples install 1.16.0.** That release runs without a licence, for non-production use. They will
+> move to the current release when a Helm chart with the new image names is published. From 1.26.0
+> Flightdeck needs a licence. For the current release, use
+> [`../docker-compose/`](../docker-compose/).
+
 Two reference `values.yaml` files that consume the published DVARA Helm chart at `oci://ghcr.io/dvarahq/charts/dvara`.
 
 | Shape | When to use |

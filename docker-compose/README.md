@@ -1,96 +1,135 @@
 # Docker Compose Examples
 
-Ready-to-run stacks for the Dvara LLM Gateway. Each subdirectory is self-contained — `cd` into one, copy `.env.example` to `.env`, and run `docker compose up -d`.
+Ready-to-run stacks for DVARA. Each folder stands on its own: `cd` into one, copy `.env.example` to
+`.env`, fill it in and run `docker compose up -d`.
 
-All stacks include PostgreSQL — Flightdeck requires it and there is no in-memory fallback.
+There are two kinds:
 
-**Since 1.8.2 the gateway has no database.** Flightdeck is the only service that connects to
-PostgreSQL, so it starts first. The gateway enrols with it using `DVARA_ENROLMENT_SECRET`, gets
-its configuration from it, and sends its audit and usage records back through a spool on the
-`gateway-data` volume. A change saved in Flightdeck reaches the gateway in about 10 seconds.
+- **Open source, no licence.** One gateway container that reads a `gateway.yaml` file. No Flightdeck
+  and no database. Start here to try DVARA.
+- **With Flightdeck, licence needed.** The gateway, the Flightdeck console and PostgreSQL. You need a
+  trial or production licence from DVARA: [talk to us](https://dvarahq.com/pricing).
 
 ## Variants
 
-| Directory | Services | When to use |
-|---|---|---|
-| [`quick-start/`](quick-start) | postgres + dvara-flightdeck + dvara-gateway | Fastest path to a running gateway. OpenAI only. |
-| [`mcp-quickstart/`](mcp-quickstart) | postgres + dvara-flightdeck + dvara-gateway + a JBang MCP server | Governed MCP tool calls in one command: allowed, PII-redacted and policy-denied. No licence or provider key. |
-| [`multi-provider/`](multi-provider) | postgres + dvara-flightdeck + dvara-gateway | OpenAI + Anthropic out of the box. More providers (Gemini, Mistral, Cohere, Groq, Azure, Bedrock, Ollama) can be added by uncommenting env vars. |
-| [`ollama/`](ollama) | postgres + dvara-flightdeck + dvara-gateway + ollama | Local models, no external LLM calls. |
-| [`with-email/`](with-email) | postgres + dvara-flightdeck + dvara-gateway | Same shape as `quick-start/` with transactional email (`log` / `resend` / `smtp`) + the delivery durability layer (retry / DLQ / idempotency) surfaced for tuning and inspection. |
+| Directory | Licence | Services | When to use |
+|---|---|---|---|
+| [`multi-provider/`](multi-provider) | No | gateway | OpenAI and Anthropic behind one address. Uncomment a line to add Gemini, Mistral, Cohere, Groq or Azure. |
+| [`ollama/`](ollama) | No | gateway + ollama | Local models, no provider key and no outside calls. |
+| [`quick-start/`](quick-start) | Yes | postgres + Flightdeck + gateway | The full product, with OpenAI. |
+| [`mcp-quickstart/`](mcp-quickstart) | Yes | postgres + Flightdeck + gateway + a JBang MCP server | Governed MCP tool calls: allowed, PII-redacted and policy-denied. No provider key. |
+| [`with-email/`](with-email) | Yes | postgres + Flightdeck + gateway | `quick-start/` plus email (`log`, `resend` or `smtp`), with its retries and delivery log. |
 
-## Quick start
+## Run an open-source stack
+
+The steps are the same for `multi-provider/` and `ollama/`:
+
+```bash
+cd multi-provider
+cp .env.example .env
+
+# 1. Make a gateway API key. Keep the gw_... key: it is shown once.
+docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name dev --workspace default
+
+# 2. Edit .env: put the sha256:... line in DVARA_KEY_HASH, the output of
+#    `openssl rand -base64 32` in DVARA_AUDIT_HMAC_SECRET, and your provider keys.
+
+# 3. Start it.
+docker compose up -d --wait
+```
+
+Then call it with the key from step 1:
+
+```bash
+export DVARA_API_KEY="gw_<your-key>"
+
+curl http://localhost:8080/v1/chat/completions \
+  -H "Authorization: Bearer $DVARA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "gpt-4o", "messages": [{"role": "user", "content": "Say hello."}]}'
+```
+
+For `ollama/`, pull a model first, and put `ollama/` in front of its name in the call:
+
+```bash
+docker compose exec ollama ollama pull llama3.2     # then call "model": "ollama/llama3.2"
+```
+
+`gateway.yaml` in each folder holds the workspace, the key's fingerprint and two rules: personal data is
+removed before the model sees it, and prompt-injection attempts are refused. More samples are in
+[`../gateway-yaml/`](../gateway-yaml).
+
+Read the signed audit log with:
+
+```bash
+docker compose exec dvara-gateway cat /var/lib/dvara/audit.jsonl
+```
+
+## Run a stack with Flightdeck
 
 ```bash
 cd quick-start
 cp .env.example .env
-# edit .env — set DVARA_ENROLMENT_SECRET, the other secrets, and OPENAI_API_KEY
-
+# Edit .env: DVARA_LICENSE_KEY, DVARA_ENROLMENT_SECRET, the other secrets and OPENAI_API_KEY.
 docker compose up -d
 docker compose ps
 ```
 
-Then:
-
 - Gateway: http://localhost:8080/actuator/health
-- Flightdeck: http://localhost:8090 (first visit redirects to `/setup` to create the owner account)
-- Playground: http://localhost:8090/playground (interactive prompt testing inside Flightdeck; disable in production with `DVARA_FLIGHTDECK_PLAYGROUND_ENABLED=false`)
+- Flightdeck: http://localhost:8090 (the first visit opens `/setup`, to create the owner account)
 
-Before the first call (since 1.15.0):
+**The licence.** Without one, Flightdeck opens only its Licence page and the gateway answers every call
+with `402 license_required`. Set `DVARA_LICENSE_KEY` in `.env` before the first start, or paste the
+licence in Flightdeck under **Settings → Licence**. It takes effect without a restart.
 
-1. In Flightdeck, create a workspace under **Access → Workspaces**.
-2. Under **Runtime → Environments**, give the `main` environment to that workspace. `main` is the
-   gateway's cluster (`DVARA_CLUSTER_NAME`); until a workspace has its environment, the gateway
-   accepts none of that workspace's keys.
-3. In the workspace, create a key under **Keys → New Key** and call `http://localhost:8080/v1/...` with it.
+**Before the first call**, in Flightdeck:
 
-If the gateway's log says `cluster_required` or `cluster_unknown`, `DVARA_CLUSTER_NAME` is missing
-or differs between the two services.
+1. Create a workspace on the **Workspaces** tab.
+2. Open **Environments** and give the `main` environment to that workspace. `main` is the gateway's
+   cluster (`DVARA_CLUSTER_NAME`). Until then the gateway accepts none of that workspace's keys.
+3. In the workspace, create an API key.
+4. Add the models you will call. A gateway serves only the models its cluster lists. Release the model on
+   the provider's **Models** page, then add it to the **Models** table of the `main` cluster. See
+   [Choose the models a cluster serves](https://dvarahq.com/docs/flight-deck/clusters-and-environments#choose-the-models-a-cluster-serves).
+
+A change saved in Flightdeck reaches the gateway in about 10 seconds.
+
+| If you see | Then |
+|---|---|
+| `402 license_required` | No licence is stored. Add it on the Licence page. |
+| `404` with `model_not_on_cluster` | Do step 4 for that model. |
+| `cluster_required` or `cluster_unknown` in the gateway's log | `DVARA_CLUSTER_NAME` is missing, or differs between the two services. |
+
+Flightdeck is the only service that connects to PostgreSQL, so it starts first. The gateway enrols with
+it using `DVARA_ENROLMENT_SECRET`, gets its configuration and licence from it, and sends its audit and
+usage records back.
 
 ## Requirements
 
-- Docker 20.10+ with Compose v2
-- No licence to try it. Without one every feature runs, limited to 3 workspaces and 100,000 calls a month, for non-production use. For production, a `DVARA-` licence from your account team lifts the limits: [Book a demo](https://dvarahq.com/#book-demo) or email [support@dvarahq.com](mailto:support@dvarahq.com).
-- For `quick-start/`, `multi-provider/`: at least one provider API key
-- For `ollama/`: no provider keys needed (local inference)
+- Docker with Compose v2
+- `multi-provider/`, `quick-start/` and `with-email/`: at least one provider API key
+- `quick-start/`, `mcp-quickstart/` and `with-email/`: a DVARA licence
 
 ## Stopping
 
 ```bash
 docker compose down        # stop, keep data
-docker compose down -v     # stop and delete the postgres and gateway-data volumes
+docker compose down -v     # stop and delete the volumes: database, audit log and models
 ```
 
 ## Images
 
-All images are on GitHub Container Registry and **all of them are public** — pull anonymously, no
-account and no `docker login`.
+The images are public on GitHub Container Registry. You can pull them with no account and no
+`docker login`.
 
-| Image | Description |
-|---|---|
-| `ghcr.io/dvarahq/dvara-gateway:1.16.0` | Gateway server — LLM on `8080`, and the MCP and A2A paths |
-| `ghcr.io/dvarahq/dvara-flightdeck:1.16.0` | DVARA Console / admin dashboard (port `8090`) |
+| Image | Used by | Licence |
+|---|---|---|
+| `ghcr.io/dvarahq/dvara-ai-gateway:1.45.1` | `multi-provider/`, `ollama/` | None. Open source. |
+| `ghcr.io/dvarahq/dvara-ai-gateway-ent:1.45.0` | `quick-start/`, `mcp-quickstart/`, `with-email/` | Needed |
+| `ghcr.io/dvarahq/dvara-flightdeck:1.45.0` | `quick-start/`, `mcp-quickstart/`, `with-email/` | Needed |
 
-Every stack here uses those two. **There is one artifact per application**, and every feature
-runs in it, including the MCP and A2A planes:
-
-- **No licence** — limited to 3 workspaces and 100,000 calls a month, for non-production use.
-- **A `DVARA-` licence** — no limits. Set it in `.env` before the first start, or on Flightdeck's
-  Licence page at any time; no restart is needed.
-
-### Two retired images, and the stack that went with them
-
-Before 1.7.0 this table also listed `dvara-mcp-gateway` (`8070`) and `dvara-a2a-gateway` (`8075`),
-and a fifth stack — `full/` — ran them as separate containers. **Both images are retired and those
-ports no longer exist**: the planes moved into the gateway process. Repoint anything addressing
-`:8070` or `:8075` at the gateway on `:8080`; the paths themselves are unchanged.
-
-**`full/` is gone too, and was folded into `quick-start/`.** Once the planes moved, it was the same
-three services plus a `DVARA_LICENSE_KEY` — a directory whose name described a topology that no
-longer existed. To get what `full/` used to give you: run `quick-start/` and set a `DVARA-` envelope
-in `.env` if you need more than the unlicensed limits. Nothing else differs.
-
-The earlier public/private split is gone with them: there are no `-ee` image variants any more.
+`dvara-ai-gateway-ent` used to be called `dvara-gateway`. If a file of yours still names the old image,
+change it: the old name will be removed.
 
 ### Platform
 
@@ -98,7 +137,7 @@ The images are multi-architecture (`linux/amd64` and `linux/arm64`) since 1.14.0
 
 To force the amd64 image on an arm64 host, set `DOCKER_DEFAULT_PLATFORM=linux/amd64` before `docker compose up`. It then runs under emulation, and the first start is slower.
 
-Tags: `latest` (current release) or a version tag (e.g. `1.16.0`).
+Tags: `latest` (current release) or a version tag (e.g. `1.45.0`).
 
 ## Documentation
 

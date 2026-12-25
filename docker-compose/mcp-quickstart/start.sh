@@ -5,7 +5,8 @@
 #   ./demo.sh       sends four tool calls through the gateway and shows what happened
 #   ./stop.sh       stops everything (add --reset to delete the data too)
 #
-# Needs Docker with Compose v2, JBang (https://www.jbang.dev) and curl.
+# Needs Docker with Compose v2, JBang (https://www.jbang.dev), curl and a DVARA licence:
+#   export DVARA_LICENSE_KEY='DVARA-...'   # for the first run; start.sh keeps it in .env
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -25,14 +26,19 @@ for cmd in docker jbang curl openssl; do
 done
 docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 is required."
 
-# --- 1. Secrets ----------------------------------------------------------------------
+# --- 1. Licence and secrets ------------------------------------------------------------
+# Without a licence Flightdeck opens only its Licence page, so nothing below would work.
+LICENCE=${DVARA_LICENSE_KEY:-}
+if [[ -z $LICENCE && -f .env ]]; then LICENCE=$(sed -n 's/^DVARA_LICENSE_KEY=//p' .env | head -1); fi
+[[ -n $LICENCE ]] || fail "This quickstart needs a DVARA licence, trial or production. Ask for one at https://dvarahq.com/pricing, then: export DVARA_LICENSE_KEY='DVARA-...' and run ./start.sh again."
+
 # Generated once. Delete .env (and run ./stop.sh --reset) to start again from scratch.
 if [[ ! -f .env ]]; then
   say "Generating .env"
   secret() { openssl rand -base64 32 | tr -d '\n'; }
   cat > .env <<EOF
-# Written by start.sh. Local evaluation only: no licence key, no provider key.
-DVARA_LICENSE_KEY=
+# Written by start.sh. Local evaluation only. No provider key is needed.
+DVARA_LICENSE_KEY=$LICENCE
 DVARA_ENROLMENT_SECRET=$(secret)
 DVARA_ENCRYPTION_MASTER_PASSWORD=$(secret)
 DVARA_ACTUATOR_API_KEY=$(secret)
@@ -52,6 +58,10 @@ EOF
 fi
 # An .env written by an earlier version of this script has no approver yet.
 grep -q '^APPROVER_EMAIL=' .env || printf 'APPROVER_EMAIL=approver@quickstart.local\nAPPROVER_PASSWORD=%s\n' "$(openssl rand -hex 12)" >> .env
+if grep -q '^DVARA_LICENSE_KEY=$' .env; then
+  { grep -v '^DVARA_LICENSE_KEY=' .env; printf 'DVARA_LICENSE_KEY=%s\n' "$LICENCE"; } > .env.new && mv .env.new .env
+fi
+chmod 600 .env
 set -a; source .env; set +a
 
 # --- 2. The demo MCP server -------------------------------------------------------------
@@ -159,8 +169,14 @@ if [[ $(sql "select status from dvara_main.policies where id='$POLICY_ID'") != A
       --data-urlencode "password=$APPROVER_PASSWORD" --data-urlencode "confirmPassword=$APPROVER_PASSWORD"
   fi
 
+  # Since 1.17.0 a policy version must be tested on a gateway before its activation can be
+  # requested. Run one test on the policy's Test tab: a call to delete_customer, which it denies.
+  token=$(fd "$FLIGHTDECK/policies/$POLICY_ID?tab=test" | csrf)
+  fd -o /dev/null "$FLIGHTDECK/policies/$POLICY_ID/tests" --data-urlencode "_csrf=$token" \
+    --data-urlencode mcpServer=demo-tools --data-urlencode mcpTool=delete_customer
+
   version=$(sql "select version from dvara_main.policies where id='$POLICY_ID'")
-  token=$(fd "$FLIGHTDECK/policies/$POLICY_ID/edit" | csrf)
+  token=$(fd "$FLIGHTDECK/policies/$POLICY_ID" | csrf)
   fd -o /dev/null "$FLIGHTDECK/policies/$POLICY_ID/activation-requests" --data-urlencode "_csrf=$token" \
     --data-urlencode "expectedVersion=$version" --data-urlencode "reason=MCP quickstart"
   request=$(sql "select id from dvara_main.policy_activation_requests
@@ -172,7 +188,7 @@ if [[ $(sql "select status from dvara_main.policies where id='$POLICY_ID'") != A
   curl -s -b "$APP" -c "$APP" -o /dev/null "$FLIGHTDECK/login" --data-urlencode "_csrf=$token" \
     --data-urlencode "email=$APPROVER_EMAIL" --data-urlencode "password=$APPROVER_PASSWORD"
   rversion=$(sql "select version from dvara_main.policy_activation_requests where id='$request'")
-  token=$(curl -s -b "$APP" -c "$APP" "$FLIGHTDECK/policies/$POLICY_ID/edit" | csrf)
+  token=$(curl -s -b "$APP" -c "$APP" "$FLIGHTDECK/policies/$POLICY_ID" | csrf)
   curl -s -b "$APP" -c "$APP" -o /dev/null "$FLIGHTDECK/policies/$POLICY_ID/activation-requests/$request/approve" \
     --data-urlencode "_csrf=$token" --data-urlencode "requestVersion=$rversion" --data-urlencode "reason=MCP quickstart"
   [[ $(sql "select status from dvara_main.policies where id='$POLICY_ID'") == ACTIVE ]] \

@@ -2,33 +2,38 @@
 
 Reference configurations, compose files, and SDK integration samples for the [Dvara LLM Gateway](https://dvarahq.com).
 
-> **Latest release: [1.16.0](https://github.com/dvarahq/dvara-examples/releases/tag/1.16.0)** — compatible with Dvara `1.16.0`.
+> These examples run on the open-source gateway `1.45.1`, and on Flightdeck and the enterprise gateway `1.45.0`.
+> The Kubernetes examples are still on `1.16.0`.
 
 ## Contents
 
 | Directory | Description |
 |---|---|
-| **[docker-compose/](docker-compose/)** | Ready-to-run Docker Compose stacks (quick-start, **mcp-quickstart**, multi-provider, ollama, with-email) |
+| **[docker-compose/](docker-compose/)** | Ready-to-run Docker Compose stacks (multi-provider, ollama, quick-start, **mcp-quickstart**, with-email) |
+| **[spring-ai-getting-started/](spring-ai-getting-started/)** | A small Spring AI application that calls a model through the open-source gateway |
 | **[getting-started/](getting-started/)** | First-request scripts in Python and Node.js — basic chat, streaming, structured outputs, multi-provider |
 | **[sdk-integrations/](sdk-integrations/)** | Framework examples — OpenAI SDK, LangChain, LiteLLM, Pydantic AI, Vercel AI, Spring AI, LangChain4j |
 
 ## Quick start
 
+This runs the open-source gateway. It needs Docker and one provider key, and no licence.
+
 ```bash
 git clone https://github.com/dvarahq/dvara-examples.git
-cd dvara-examples/docker-compose/quick-start
+cd dvara-examples/docker-compose/multi-provider
 cp .env.example .env
-# edit .env — set DVARA_ENROLMENT_SECRET and the other secrets (generate each one
-# with `openssl rand -base64 32`), and OPENAI_API_KEY.
-# DVARA_LICENSE_KEY can stay blank: every feature runs, limited to 3 workspaces
-# and 100,000 calls a month, for non-production use.
-docker compose up -d
+
+# Make a gateway API key. Keep the gw_... key: it is shown once.
+docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name dev --workspace default
+
+# Edit .env: the sha256:... line goes in DVARA_KEY_HASH, the output of
+# `openssl rand -base64 32` in DVARA_AUDIT_HMAC_SECRET, and your key in OPENAI_API_KEY.
+docker compose up -d --wait
 ```
 
-Gateway ready at http://localhost:8080, DVARA Console at http://localhost:8090.
+The gateway is at http://localhost:8080. Send it a first request:
 
 ```bash
-# Create a workspace and API key in the Console, then:
 export DVARA_API_KEY="gw_<your-key>"
 
 cd ../../getting-started/python
@@ -36,12 +41,17 @@ pip install -r requirements.txt
 python dvara_test.py
 ```
 
+For the full product with the Flightdeck console, use
+[`docker-compose/quick-start/`](docker-compose/). It needs a trial or production licence:
+[talk to us](https://dvarahq.com/pricing).
+
 ## Compatibility
 
 Each release of these examples is pinned to a specific Dvara LLM Gateway version. Use the matching examples release for your gateway version.
 
 | Examples release | Compatible Dvara version |
 |---|---|
+| `1.45.0` | Dvara `1.45.0` (open-source gateway `1.45.1`). Kubernetes: `1.16.0`. |
 | `1.16.0` | Dvara `1.16.0` |
 | `1.14.0` | Dvara `1.14.0` |
 | `1.12.0` | Dvara `1.12.0` |
@@ -57,6 +67,19 @@ Each release of these examples is pinned to a specific Dvara LLM Gateway version
 Older examples releases are listed on the [releases page](https://github.com/dvarahq/dvara-examples/releases).
 
 ## Changelog
+
+### 1.45.0
+
+This release covers Dvara 1.17.0 to 1.45.0. There was no examples release for them.
+
+- **Two gateway images.** `dvara-ai-gateway` is open source and needs no licence. `dvara-ai-gateway-ent` is the enterprise gateway; it was called `dvara-gateway`.
+- **`multi-provider/` and `ollama/` run the open-source gateway.** One container and a `gateway.yaml`: no licence, no Flightdeck and no PostgreSQL.
+- **Flightdeck and the enterprise gateway need a licence**, trial or production. This applies to `quick-start/`, `mcp-quickstart/` and `with-email/`. Without one Flightdeck opens only its Licence page, and the gateway answers `402 license_required`.
+- **Add models before the first call.** With Flightdeck, a gateway serves only the models its cluster lists.
+- **The `gateway-yaml/` samples start again.** The gateway takes a key's fingerprint (`key_hash`) and refuses `key:` and `generate:`. `tenant` is now `workspace`.
+- **`mcp-quickstart`** tests its policy before it asks for approval, which Flightdeck has needed since 1.17.0.
+- **New: `spring-ai-getting-started/`.**
+- **The Kubernetes examples stay on `1.16.0`** until a Helm chart with the new image names is published.
 
 ### [1.16.0](https://github.com/dvarahq/dvara-examples/releases/tag/1.16.0)
 

@@ -4,9 +4,9 @@ Simple runnable scripts that demonstrate Dvara Gateway's OpenAI-compatible API. 
 
 ## Prerequisites
 
-1. **Dvara Gateway running** — follow the [Quick Start](../docker-compose/quick-start/) to get the stack up
-2. **A tenant and API key** — create one from the DVARA Console at `http://localhost:8090`
-3. **At least one provider configured** (e.g. `OPENAI_API_KEY` in your `.env`)
+1. **A DVARA gateway and its API key.** Follow [Run an open-source stack](../docker-compose/README.md#run-an-open-source-stack): one container, no licence. Use the `gw_...` key it prints.
+2. **Or the full product**, if you have a licence: [Run a stack with Flightdeck](../docker-compose/README.md#run-a-stack-with-flightdeck). Create the workspace, the key and the models there first.
+3. **At least one provider configured** (e.g. `OPENAI_API_KEY` in the stack's `.env`)
 
 ## Setup
 

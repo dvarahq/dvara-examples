@@ -1,55 +1,62 @@
-# gateway.yaml — config samples
+# gateway.yaml samples
 
-Six sample `gateway.yaml` configurations covering common shapes. Drop one in the gateway's working directory (or point at it via env var) to bootstrap providers, routes, tenants, and API keys without going through the Console.
+Five configurations for the open-source gateway, and one start-up file for Flightdeck.
 
-| File | Shape |
-|---|---|
-| **`gateway.openai.yaml`** | Single OpenAI provider, one auto-generated dev key. Smallest possible boot. |
-| **`gateway.anthropic.yaml`** | Single Anthropic provider. |
-| **`gateway.ollama.yaml`** | Local Ollama at `http://localhost:11434`. Offline-capable. |
-| **`gateway.multi-provider.yaml`** | OpenAI + Anthropic + Gemini together with prefix routing. |
-| **`gateway.full.yaml`** | All six providers (incl. Bedrock and Mock), weighted route with fallback, multi-tenant API keys, rate limits. The "documentation by example" version. |
-| **`gateway.bootstrap.yaml`** | Database-seed shape — `tenants:`, `api_keys:`, `routes:` at startup via `DVARA_BOOTSTRAP_FILE`. Idempotent on subsequent boots. |
+| File | Read by | What it shows |
+|---|---|---|
+| **`gateway.openai.yaml`** | Gateway | One OpenAI provider and one API key. The smallest useful file. |
+| **`gateway.anthropic.yaml`** | Gateway | One Anthropic provider. |
+| **`gateway.ollama.yaml`** | Gateway | Local Ollama models. |
+| **`gateway.multi-provider.yaml`** | Gateway | OpenAI and Anthropic with routes, and a key for each of two workspaces. |
+| **`gateway.full.yaml`** | Gateway | All six providers, a weighted route with a fallback, two keys and rate limits. |
+| **`gateway.bootstrap.yaml`** | Flightdeck | Makes workspaces and API keys on Flightdeck's first start. |
 
-## How the gateway loads these
-
-Two distinct loaders:
-
-1. **`gateway.yaml`** in the working directory is read by `GatewayConfigEnvironmentPostProcessor` **before** the Spring context starts. Provider entries are translated into `dvara.llm-gateway.providers.*` properties, rate-limit entries into `dvara.llm-gateway.rate-limit.*` properties, and added with **lowest priority** so explicit env vars + `application.yml` always win.
-2. **Bootstrap files** (the `gateway.bootstrap.yaml` shape) are loaded by `BootstrapLoader` **after** Flyway has migrated the schema, and only when `DVARA_BOOTSTRAP_FILE` is set + the database is empty (config version = 0). Subsequent boots skip the seed. Use this to provision an install in one step instead of clicking through the Console.
-
-The two shapes share `${VAR}` and `${VAR:-default}` env-var resolution syntax.
-
-## Usage
+## Run a gateway sample
 
 ```bash
-# Side-loaded gateway.yaml — providers + routes:
-cp gateway-yaml/gateway.openai.yaml ./gateway.yaml
-OPENAI_API_KEY=sk-… docker compose -f docker-compose/quick-start/docker-compose.yml up -d
+# 1. Make a key. Keep the gw_... line for your calls; the sha256:... line goes in DVARA_KEY_HASH.
+docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name dev-key --workspace default
 
-# OR via Helm — mount as a ConfigMap and reference from gatewayServer.gatewayConfig
-# (see ../kubernetes/single-tenant/values.yaml § gatewayConfig)
-
-# Bootstrap shape — tenants + api_keys + routes:
-cp gateway-yaml/gateway.bootstrap.yaml ./bootstrap.yaml
-DVARA_BOOTSTRAP_FILE=./bootstrap.yaml \
-  ACME_API_KEY=$(openssl rand -hex 32) \
-  docker compose -f docker-compose/quick-start/docker-compose.yml up -d
+# 2. Start the gateway with the sample.
+export DVARA_KEY_HASH="sha256:<from step 1>"
+export OPENAI_API_KEY="sk-..."
+docker run --rm -p 8080:8080 \
+  -v "$PWD/gateway.openai.yaml:/app/gateway.yaml:ro" \
+  -e DVARA_KEY_HASH -e OPENAI_API_KEY \
+  ghcr.io/dvarahq/dvara-ai-gateway:1.45.1
 ```
 
-The bootstrap shape **prints any auto-generated keys to stdout at startup** (look for `BootstrapLoader` log lines). Capture them; they're not visible later — only the SHA-256 hash is stored.
+`gateway.multi-provider.yaml` and `gateway.full.yaml` have two keys, so make two and set `PROD_KEY_HASH`
+and `DEV_KEY_HASH`. This command keeps no audit log. For one that does, use
+[`../docker-compose/multi-provider/`](../docker-compose/multi-provider).
 
-## Schema notes
+## Use the Flightdeck file
 
-- `providers[].name` is the gateway-internal alias; `providers[].type` is the implementation class. The name appears in routes (`route.provider`/`route.providers[].provider`) and is what the Console / Automation API surfaces.
-- `routes[].model` is a glob pattern matched against the incoming request's `model` field. Use `gpt*` to catch every GPT family, `mock/*` for the Mock provider's namespace, etc.
-- `routes[].strategy` values: `model-prefix` (default), `round-robin`, `weighted`, `latency-aware`, `cost-aware`. `weighted` is the only one that requires `providers[].weight`.
-- `api_keys[].generate: true` mints a `gw_…` key at boot and prints it once. `api_keys[].key: ${VAR}` reuses a known value (useful for CI / fixtures).
-- `rate_limits.requests_per_minute` + `rate_limits.tokens_per_minute` map 1:1 to per-API-key sliding-60s counters; both are optional.
+Flightdeck needs a licence. Mount the file into the `dvara-flightdeck` service of a stack such as
+[`../docker-compose/quick-start/`](../docker-compose/quick-start), and set:
+
+```yaml
+    environment:
+      DVARA_BOOTSTRAP_FILE: /bootstrap.yaml
+      ACME_API_KEY: ${ACME_API_KEY}     # a gw_... key you chose
+    volumes:
+      - ./gateway.bootstrap.yaml:/bootstrap.yaml:ro
+```
+
+A key with `generate: true` is printed once in Flightdeck's log. Copy it then: only its fingerprint is
+kept. Models and routes are not set here. Add them on the cluster's page in Flightdeck.
+
+## Notes
+
+- `${VAR}` and `${VAR:-default}` are filled in from the environment.
+- `api_keys[].key_hash` is the only way to give the gateway a key. It refuses to start on `key:` or
+  `generate:`, which older samples used. Those two still work in the Flightdeck file.
+- `routes[].model` is a pattern matched against the call's `model`, such as `gpt*`.
+- `routes[].strategy` is `model-prefix`, `round-robin` or `weighted`. `weighted` needs a `weight` on each
+  provider.
+- `rate_limits` are optional, and count over one minute.
 
 ## Related
 
-- **[../docker-compose/](../docker-compose/)** — base Compose stacks that consume these `gateway.yaml` files.
-- **[../kubernetes/](../kubernetes/)** — Helm chart reference values. The chart's `llmGatewayServer.gatewayConfig:` field accepts the same shape inline.
-- **[../datadog/](../datadog/)** + **[../grafana/](../grafana/)** — observability stacks.
-- **DVARA configuration reference** — see the [Configuration docs](https://dvarahq.com/docs/deployment/configuration) for every `dvara.*` property.
+- [Configuration docs](https://dvarahq.com/docs/configuration): every setting.
+- [`../docker-compose/`](../docker-compose/): stacks that use these files.
