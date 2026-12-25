@@ -10,16 +10,9 @@ For background — protocol shape, governance behaviour, limitations — read [S
 
 ## Prerequisites
 
-A running Dvara Gateway with at least one provider configured. The fastest path is the [quick-start Docker stack](../docker-compose/quick-start/):
-
-```bash
-cd ../docker-compose/quick-start
-cp .env.example .env
-# edit .env to set DVARA_LICENSE_KEY and OPENAI_API_KEY
-docker compose up -d
-```
-
-Then create a tenant + API key from the DVARA Console at `http://localhost:8090` and export both:
+A running DVARA gateway with at least one provider key. The fastest path is
+[Run an open-source stack](../docker-compose/README.md#run-an-open-source-stack): one container, no licence. Then export its
+address and the `gw_...` key it printed:
 
 ```bash
 export DVARA_URL="http://localhost:8080/v1"

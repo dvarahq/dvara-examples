@@ -1,13 +1,15 @@
 # Minimal Anthropic gateway configuration
-# Usage: cp examples/gateway-yaml/gateway.anthropic.yaml ./gateway.yaml
-#        ANTHROPIC_API_KEY=sk-ant-... ./mvnw -pl gateway-server spring-boot:run
+# For the open-source gateway, which reads it as /app/gateway.yaml. See README.md for the command.
+# Set in the environment: ANTHROPIC_API_KEY and the key fingerprints below.
 
 providers:
   - name: anthropic
     type: anthropic
     api_key: ${ANTHROPIC_API_KEY}
 
+# Make the key and its fingerprint with:
+#   docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name dev-key --workspace default
 api_keys:
-  - generate: true
-    tenant: default
+  - key_hash: ${DVARA_KEY_HASH}     # sha256:..., never the key itself
     name: dev-key
+    workspace: default

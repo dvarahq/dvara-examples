@@ -2,9 +2,9 @@
 # The fastest path to a running gateway. OpenAI is the only provider.
 # For more providers (Anthropic, Gemini, etc.) see ../multi-provider.
 #
-# NO LICENCE NEEDED TO TRY IT. Leave DVARA_LICENSE_KEY blank and every feature
-# runs, including the MCP and A2A planes on :8080, limited to 3 workspaces and
-# 100,000 calls a month, for non-production use.
+# THIS STACK NEEDS A LICENCE, trial or production: see DVARA_LICENSE_KEY in
+# .env.example. To try DVARA without one, use ../multi-provider or ../ollama,
+# which run the open-source gateway.
 #
 # THE GATEWAY HAS NO DATABASE (1.8.2). Flightdeck is the only service that
 # connects to PostgreSQL, so it starts first. The gateway enrols with it using
@@ -46,15 +46,15 @@ services:
       retries: 5
 
   dvara-flightdeck:
-    image: ghcr.io/dvarahq/dvara-flightdeck:1.16.0
+    image: ghcr.io/dvarahq/dvara-flightdeck:1.45.0
     pull_policy: missing
     ports:
       - "8090:8090"
     environment:
-      # Optional. Without a licence every feature runs, limited to 3
-      # workspaces and 100,000 calls a month, for non-production use. A
-      # value here is copied into Flightdeck's licence store once, when the
-      # store is empty; after that, set or renew it on the Licence page.
+      # Needed. Without a licence Flightdeck opens only its Licence page, and
+      # the gateway refuses every call. A value here is copied into Flightdeck's
+      # licence store once, when the store is empty. You can also leave it blank
+      # and paste the licence on the Licence page.
       DVARA_LICENSE_KEY: ${DVARA_LICENSE_KEY:-}
       # rc24+ required secrets (per dvarahq/dvara#665). Without these the
       # actuator chain 401s every flightdeck License Console call,
@@ -96,7 +96,7 @@ services:
       start_period: 120s
       retries: 3
   dvara-gateway:
-    image: ghcr.io/dvarahq/dvara-gateway:1.16.0
+    image: ghcr.io/dvarahq/dvara-ai-gateway-ent:1.45.0
     # `missing` pulls once on first `compose up` and reuses the local image
     # on every subsequent run — friendlier on flaky networks / repeat
     # evaluation. Use `pull_policy: always` for any non-evaluation

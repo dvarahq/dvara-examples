@@ -1,7 +1,7 @@
 # Dvara Gateway with transactional email — gateway + admin UI + PostgreSQL.
 # Same shape as ../quick-start, with the transactional email surface
-# (#835) wired up so /setup invitations, /forgot-password resets, and
-# (if you enable SaaS-mode) /signup welcome emails actually deliver.
+# (#835) wired up so /setup invitations and /forgot-password resets
+# actually deliver. It needs a licence too: see .env.example.
 #
 # Three transport modes (pick one in .env via DVARA_FLIGHTDECK_EMAIL_TRANSPORT):
 #   - log    (default) — renders the email to flightdeck's stdout
@@ -49,15 +49,15 @@ services:
       retries: 5
 
   dvara-flightdeck:
-    image: ghcr.io/dvarahq/dvara-flightdeck:1.16.0
+    image: ghcr.io/dvarahq/dvara-flightdeck:1.45.0
     pull_policy: missing
     ports:
       - "8090:8090"
     environment:
-      # Optional. Without a licence every feature runs, limited to 3
-      # workspaces and 100,000 calls a month, for non-production use. A
-      # value here is copied into Flightdeck's licence store once, when the
-      # store is empty; after that, set or renew it on the Licence page.
+      # Needed. Without a licence Flightdeck opens only its Licence page, and
+      # the gateway refuses every call. A value here is copied into Flightdeck's
+      # licence store once, when the store is empty. You can also leave it blank
+      # and paste the licence on the Licence page.
       DVARA_LICENSE_KEY: ${DVARA_LICENSE_KEY:-}
       DVARA_ENCRYPTION_MASTER_PASSWORD: ${DVARA_ENCRYPTION_MASTER_PASSWORD}
       DVARA_ACTUATOR_API_KEY: ${DVARA_ACTUATOR_API_KEY}
@@ -134,7 +134,7 @@ services:
       start_period: 120s
       retries: 3
   dvara-gateway:
-    image: ghcr.io/dvarahq/dvara-gateway:1.16.0
+    image: ghcr.io/dvarahq/dvara-ai-gateway-ent:1.45.0
     pull_policy: missing
     ports:
       - "8080:8080"

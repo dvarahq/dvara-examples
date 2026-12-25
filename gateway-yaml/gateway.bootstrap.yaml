@@ -1,51 +1,35 @@
 # Bootstrap configuration for DVARA AI Gateway
 #
-# Seeds tenants, API keys, and routes into the database on first startup.
-# Set GATEWAY_BOOTSTRAP_FILE=./bootstrap.yaml to enable.
+# For Flightdeck, not for the gateway: Flightdeck reads it on its first start and
+# makes these workspaces and API keys. Set DVARA_BOOTSTRAP_FILE to its path.
 #
 # Idempotent: skips seeding if the database already has configuration
 # (config version > 0 from a previous startup).
 #
 # Env var references (${VAR} or ${VAR:-default}) are resolved at startup.
 
-tenants:
+workspaces:
   - id: acme-corp
     name: Acme Corp
-    status: active
+    status: ACTIVE
 
   - id: internal
     name: Internal Team
-    status: active
+    status: ACTIVE
 
 api_keys:
-  - tenant: acme-corp
+  - workspace: acme-corp
     name: production-key
     key: ${ACME_API_KEY}                   # static key from env var
     scopes: [completions:write]
 
-  - tenant: acme-corp
+  - workspace: acme-corp
     name: staging-key
     generate: true                         # auto-generated, printed at startup
 
-  - tenant: internal
+  - workspace: internal
     name: dev-key
     generate: true
 
-routes:
-  - id: gpt-route
-    model: "gpt*"
-    provider: openai
-
-  - id: claude-balanced
-    model: "claude*"
-    strategy: weighted
-    providers:
-      - provider: anthropic
-        weight: 70
-      - provider: bedrock
-        weight: 30
-    fallback: openai
-
-  - id: gemini-route
-    model: "gemini*"
-    provider: gemini
+# Models and routing are not set here. Since 1.17.0 they belong to a cluster: add them
+# in Flightdeck on the cluster's page.

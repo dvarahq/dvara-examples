@@ -1,13 +1,14 @@
 # Minimal Ollama gateway configuration (local models, no API key needed)
-# Usage: cp examples/gateway-yaml/gateway.ollama.yaml ./gateway.yaml
-#        ./mvnw -pl gateway-server spring-boot:run
+# For the open-source gateway, which reads it as /app/gateway.yaml. See README.md for the command.
 
 providers:
   - name: ollama
     type: ollama
     base_url: ${OLLAMA_BASE_URL:-http://localhost:11434}
 
+# Make the key and its fingerprint with:
+#   docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name dev-key --workspace default
 api_keys:
-  - generate: true
-    tenant: default
+  - key_hash: ${DVARA_KEY_HASH}     # sha256:..., never the key itself
     name: dev-key
+    workspace: default

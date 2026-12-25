@@ -17,7 +17,7 @@ cp .env.example .env
 # Mint each secret on its own with: openssl rand -base64 32
 # (DVARA_ENROLMENT_SECRET, DVARA_ENCRYPTION_MASTER_PASSWORD, the two ACTUATOR
 # keys, DVARA_AUDIT_HMAC_SECRET, DVARA_PII_TOKEN_ENCRYPTION_MASTER_PASSWORD).
-# Set OPENAI_API_KEY. DVARA_LICENSE_KEY is optional.
+# Set OPENAI_API_KEY, and DVARA_LICENSE_KEY: this stack needs a trial or production licence.
 
 docker compose up -d
 docker compose ps          # all 3 services should be healthy

@@ -1,6 +1,6 @@
 # Multi-provider gateway with routing and API keys
-# Usage: cp examples/gateway-yaml/gateway.multi-provider.yaml ./gateway.yaml
-#        OPENAI_API_KEY=sk-... ANTHROPIC_API_KEY=sk-ant-... ./mvnw -pl gateway-server spring-boot:run
+# For the open-source gateway, which reads it as /app/gateway.yaml. See README.md for the command.
+# Set in the environment: OPENAI_API_KEY, ANTHROPIC_API_KEY and the key fingerprints below.
 
 providers:
   - name: openai
@@ -27,12 +27,12 @@ routes:
       - provider: openai
       - provider: anthropic
 
+# One key per workspace. Make each key and its fingerprint with:
+#   docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name prod-key --workspace production
 api_keys:
-  - generate: true
-    tenant: production
+  - key_hash: ${PROD_KEY_HASH}      # sha256:..., never the key itself
     name: prod-key
-    scopes: [completions:write]
-
-  - generate: true
-    tenant: development
+    workspace: production
+  - key_hash: ${DEV_KEY_HASH}
     name: dev-key
+    workspace: development
