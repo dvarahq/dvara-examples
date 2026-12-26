@@ -1,0 +1,74 @@
+# Support agent: answers customers and remembers facts about each one.
+# It needs Docker and one model provider key, and no licence. See README.md.
+name: dvara-support-agent
+
+services:
+  # Every model, tool and agent call goes through the open-source DVARA gateway, which records it.
+  dvara-gateway:
+    image: ghcr.io/dvarahq/dvara-ai-gateway:1.45.1
+    volumes:
+      - ./gateway.yaml:/app/gateway.yaml:ro
+      - gateway-data:/var/lib/dvara
+    environment:
+      DVARA_KEY_HASH: ${DVARA_KEY_HASH:?run ./setup.sh first}
+      DVARA_AUDIT_FILE_PATH: /var/lib/dvara/audit.jsonl
+      DVARA_AUDIT_HMAC_SECRET: ${DVARA_AUDIT_HMAC_SECRET:?run ./setup.sh first}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/actuator/health/liveness"]
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+    restart: unless-stopped
+
+  agent-run:
+    image: ${AGENT_RUN_IMAGE:-ghcr.io/dvarahq/agent-run:1.46.0}
+    ports:
+      - "127.0.0.1:${AGENT_RUN_PORT:-8080}:8080"
+    volumes:
+      - ./agent-run.yaml:/etc/agentworks/agent-run.yaml:ro
+      - ./agents:/etc/agentworks/agents:ro
+      # Every run and its history. Keep this volume to keep them.
+      - agent-run-data:/var/lib/agentworks
+    environment:
+      CALLER_KEY_ME: ${CALLER_KEY_ME:?run ./setup.sh first}
+      DVARA_GATEWAY_KEY: ${DVARA_GATEWAY_KEY:?run ./setup.sh first}
+    command:
+      - --server.address=0.0.0.0
+      # AgentRun stops taking work when the disk is nearly full. 1 percent suits a trial on a laptop, not production.
+      - --agentworks.storage.local.min-free-percent=1
+      # The gateway key, by reference: the agent's files never hold it.
+      - --agentworks.credentials.environment.dvara-gateway.variable=DVARA_GATEWAY_KEY
+      - --agentworks.credentials.environment.dvara-gateway.scope=platform
+      # The model "agent-default" of the agent's file is AGENT_MODEL, called through the DVARA gateway.
+      - --agentworks.gateway.gateways.dvara.type=openai-compatible
+      - --agentworks.gateway.gateways.dvara.base-url=http://dvara-gateway:8080/v1
+      - --agentworks.gateway.gateways.dvara.private-network=true
+      - --agentworks.gateway.gateways.dvara.credential-ref=env://dvara-gateway
+      - --agentworks.gateway.gateways.dvara.models[0].alias=agent-default
+      - --agentworks.gateway.gateways.dvara.models[0].model=${AGENT_MODEL:-gpt-6-luna}
+    depends_on:
+      dvara-gateway:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  # Asks the agent from your terminal: docker compose run --rm ask "your question"
+  ask:
+    image: python:3.13-alpine
+    profiles: [ask]
+    entrypoint: ["python", "-u", "/app/ask.py"]
+    volumes:
+      - ./ask.py:/app/ask.py:ro
+    environment:
+      CALLER_KEY_ME: ${CALLER_KEY_ME:?run ./setup.sh first}
+
+volumes:
+  gateway-data:
+  agent-run-data:

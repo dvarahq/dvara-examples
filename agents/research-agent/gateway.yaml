@@ -1,0 +1,30 @@
+# The DVARA gateway reads this file once, when it starts. After a change: docker compose restart dvara-gateway
+
+workspaces:
+  - id: default
+    metadata:
+      pii.action: REDACT       # personal data is replaced before the model sees it
+      guardrail.action: BLOCK  # prompt injection and jailbreak attempts are refused
+      guardrail.mcp-injection.action: BLOCK  # so is a tool result that carries one
+
+api_keys:
+  - key_hash: ${DVARA_KEY_HASH}   # the key's fingerprint, never the key itself
+    name: agent-run
+    workspace: default
+
+mcp:
+  servers:
+    - server_id: web
+      transport: STREAMABLE_HTTP
+      url: http://web:8000/mcp
+      # Named here, so the agent is offered this tool from the first second, and no other.
+      tools:
+        - name: fetch
+          description: >-
+            Fetches one public web page over HTTP or HTTPS and returns its text.
+          input_schema:
+            type: object
+            properties:
+              url: {type: string, description: The page's address}
+            required: [url]
+            additionalProperties: false

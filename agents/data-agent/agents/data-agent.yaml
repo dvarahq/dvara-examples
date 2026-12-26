@@ -1,0 +1,24 @@
+apiVersion: dvarahq.com/v1alpha1
+kind: Agent
+metadata:
+  name: data-agent
+  version: 1.0.0
+spec:
+  executor:
+    type: spring-ai
+  instructions:
+    system: |
+      You answer questions about the company's data.
+      Turn the question into one read-only query and run it with the run_query tool.
+      Answer from the rows it returns, and show the query you ran. Never guess a number.
+  models:
+    reasoning:
+      gateway: dvara
+      model: agent-default
+  execution:
+    initialIntent: EXECUTE
+  capabilityPacks: [warehouse]
+  limits:
+    maxSteps: 10
+    maxRuntime: 3m
+    maxToolCalls: 4

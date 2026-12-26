@@ -1,0 +1,12 @@
+# The DVARA gateway reads this file once, when it starts. After a change: docker compose restart dvara-gateway
+
+workspaces:
+  - id: default
+    metadata:
+      pii.action: REDACT       # personal data is replaced before the model sees it
+      guardrail.action: BLOCK  # prompt injection and jailbreak attempts are refused
+
+api_keys:
+  - key_hash: ${DVARA_KEY_HASH}   # the key's fingerprint, never the key itself
+    name: agent-run
+    workspace: default
