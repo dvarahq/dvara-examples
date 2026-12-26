@@ -1,0 +1,32 @@
+# The DVARA gateway reads this file once, when it starts. After a change: docker compose restart dvara-gateway
+
+workspaces:
+  - id: default
+    metadata:
+      pii.action: REDACT       # personal data is replaced before the model sees it
+      guardrail.action: BLOCK  # prompt injection and jailbreak attempts are refused
+      guardrail.mcp-injection.action: BLOCK  # so is a tool result that carries one
+
+api_keys:
+  - key_hash: ${DVARA_KEY_HASH}   # the key's fingerprint, never the key itself
+    name: agent-run
+    workspace: default
+
+mcp:
+  servers:
+    - server_id: warehouse
+      transport: STREAMABLE_HTTP
+      url: http://warehouse:8000/mcp
+      # Named here, so the agent is offered this tool from the first second, and no other.
+      tools:
+        - name: run_query
+          description: >-
+            Runs one read-only SQL query (SQLite) and returns its rows as JSON. Tables: customers(id, name, country),
+            orders(id, customer_id, placed_on DATE as YYYY-MM-DD, status, total_eur). date('now') is today. At most 200
+            rows are returned.
+          input_schema:
+            type: object
+            properties:
+              sql: {type: string, description: One SELECT query}
+            required: [sql]
+            additionalProperties: false

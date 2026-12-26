@@ -1,0 +1,28 @@
+# Calling agent: passes questions to another agent over A2A, through the DVARA gateway (call_agent).
+# See README.md in this folder.
+apiVersion: agentworks.dvarahq.com/v1alpha1
+kind: Runtime
+
+agents:
+  - file: agents/calling-agent.yaml
+
+capabilityPacks:
+  - id: agents
+    version: 1.0.0
+    tools:
+      - tool: dvarahq:call-agent:1.0.0
+        effect: {resource: agent, action: invoke, risk: medium}
+
+deployments:
+  - name: front-desk
+    environment: development
+    agent: calling-agent
+    credentials:
+      dvara-gateway: env://dvara-gateway   # the gateway key, by reference only
+
+permissions:
+  - {tool: "dvarahq:call-agent:1.0.0", environment: development, resource: agent, action: invoke, maximumRisk: medium}
+
+callers:
+  keys:
+    - {name: me, secretEnv: CALLER_KEY_ME, role: operator}

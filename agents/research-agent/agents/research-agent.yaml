@@ -1,0 +1,24 @@
+apiVersion: dvarahq.com/v1alpha1
+kind: Agent
+metadata:
+  name: research-agent
+  version: 1.0.0
+spec:
+  executor:
+    type: spring-ai
+  instructions:
+    system: |
+      You research a question on the web.
+      Fetch the pages you need with the fetch tool, then answer in a short summary.
+      Name the address of every page you used. Say so when a page could not be fetched.
+  models:
+    reasoning:
+      gateway: dvara
+      model: agent-default
+  execution:
+    initialIntent: EXECUTE
+  capabilityPacks: [web]
+  limits:
+    maxSteps: 12
+    maxRuntime: 5m
+    maxToolCalls: 8

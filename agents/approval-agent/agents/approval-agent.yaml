@@ -1,0 +1,25 @@
+apiVersion: dvarahq.com/v1alpha1
+kind: Agent
+metadata:
+  name: approval-agent
+  version: 1.0.0
+spec:
+  executor:
+    type: spring-ai
+  instructions:
+    system: |
+      You prepare refunds. For each refund request, work out the amount and the reason.
+      Before you confirm anything, ask the caller to approve it with the ask_caller tool,
+      naming the amount and the reason. Confirm the refund only if the answer is yes;
+      otherwise say it was not approved.
+  models:
+    reasoning:
+      gateway: dvara
+      model: agent-default
+  execution:
+    initialIntent: EXECUTE
+  capabilityPacks: [ask]
+  limits:
+    maxSteps: 8
+    maxRuntime: 25h
+    maxToolCalls: 2

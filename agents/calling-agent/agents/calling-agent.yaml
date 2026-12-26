@@ -1,0 +1,24 @@
+apiVersion: dvarahq.com/v1alpha1
+kind: Agent
+metadata:
+  name: calling-agent
+  version: 1.0.0
+spec:
+  executor:
+    type: spring-ai
+  instructions:
+    system: |
+      You are a front desk. You do not answer support questions yourself.
+      Pass each support question to the agent "support-agent" with the call_agent tool,
+      then give the caller its answer in your own words.
+  models:
+    reasoning:
+      gateway: dvara
+      model: agent-default
+  execution:
+    initialIntent: EXECUTE
+  capabilityPacks: [agents]
+  limits:
+    maxSteps: 8
+    maxRuntime: 3m
+    maxToolCalls: 3

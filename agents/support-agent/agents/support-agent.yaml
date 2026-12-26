@@ -1,0 +1,28 @@
+apiVersion: dvarahq.com/v1alpha1
+kind: Agent
+metadata:
+  name: support-agent
+  version: 1.0.0
+spec:
+  executor:
+    type: spring-ai
+  instructions:
+    system: |
+      You are a support agent. The caller names the customer, such as customer:c-123.
+      Before you answer, recall what is known about that customer.
+      When you learn a lasting fact (a preference, an open case, a product they use), remember it.
+      Answer briefly and politely.
+  models:
+    reasoning:
+      gateway: dvara
+      model: agent-default
+  execution:
+    initialIntent: EXECUTE
+  capabilityPacks: [memory]
+  memory:
+    conversation: {enabled: true, retention: 30d, items: 40}
+    working: {enabled: true, retention: 24h, items: 16}
+  limits:
+    maxSteps: 10
+    maxRuntime: 2m
+    maxToolCalls: 6

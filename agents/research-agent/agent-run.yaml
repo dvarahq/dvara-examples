@@ -1,0 +1,29 @@
+# Research agent: fetches web pages through the DVARA gateway's MCP server "web" and summarises them.
+# See README.md in this folder.
+apiVersion: agentworks.dvarahq.com/v1alpha1
+kind: Runtime
+
+agents:
+  - file: agents/research-agent.yaml
+
+capabilityPacks:
+  - id: web
+    version: 1.0.0
+    tools:
+      # The tool "fetch" of the gateway's MCP server "web": {server}:{tool}:1.0.0.
+      - tool: web:fetch:1.0.0
+        effect: {resource: web-page, action: read, risk: low}
+
+deployments:
+  - name: research
+    environment: development
+    agent: research-agent
+    credentials:
+      dvara-gateway: env://dvara-gateway   # the gateway key, by reference only
+
+permissions:
+  - {tool: "web:fetch:1.0.0", environment: development, resource: web-page, action: read, maximumRisk: low}
+
+callers:
+  keys:
+    - {name: me, secretEnv: CALLER_KEY_ME, role: operator}

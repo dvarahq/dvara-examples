@@ -1,0 +1,26 @@
+# Approval agent: pauses for a person to approve, with the built-in ask_caller tool, then goes on.
+# See README.md in this folder.
+apiVersion: agentworks.dvarahq.com/v1alpha1
+kind: Runtime
+
+agents:
+  - file: agents/approval-agent.yaml
+
+capabilityPacks:
+  - id: ask
+    version: 1.0.0
+    tools:
+      - tool: agentworks:ask-caller:1.0.0
+        effect: {resource: caller, action: ask, risk: low}
+
+deployments:
+  - name: refunds
+    environment: development
+    agent: approval-agent
+
+permissions:
+  - {tool: "agentworks:ask-caller:1.0.0", environment: development, resource: caller, action: ask, maximumRisk: low}
+
+callers:
+  keys:
+    - {name: me, secretEnv: CALLER_KEY_ME, role: operator}

@@ -1,0 +1,29 @@
+# Support agent: remembers facts about each customer (entity memory) and keeps each conversation (conversation memory).
+# The same agent as in ../../support-agent, answering the front desk only.
+apiVersion: agentworks.dvarahq.com/v1alpha1
+kind: Runtime
+
+agents:
+  - file: agents/support-agent.yaml
+
+capabilityPacks:
+  - id: memory
+    version: 1.0.0
+    tools:
+      - tool: agentworks:remember:1.0.0
+        effect: {resource: entity-memory, action: write, risk: low}
+      - tool: agentworks:recall:1.0.0
+        effect: {resource: entity-memory, action: read, risk: low}
+
+deployments:
+  - name: support
+    environment: development
+    agent: support-agent
+
+permissions:
+  - {tool: "agentworks:remember:1.0.0", environment: development, resource: entity-memory, action: write, maximumRisk: low}
+  - {tool: "agentworks:recall:1.0.0", environment: development, resource: entity-memory, action: read, maximumRisk: low}
+
+callers:
+  keys:
+    - {name: front-desk, secretEnv: CALLER_KEY_FRONT_DESK, role: operator}

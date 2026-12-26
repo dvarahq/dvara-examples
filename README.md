@@ -9,6 +9,7 @@ Reference configurations, compose files, and SDK integration samples for the [Dv
 
 | Directory | Description |
 |---|---|
+| **[agents/](agents/)** | Five AI agents to run on your own machine with Docker and a model key — research, support, data, agent calling agent, approval |
 | **[docker-compose/](docker-compose/)** | Ready-to-run Docker Compose stacks (multi-provider, ollama, quick-start, **mcp-quickstart**, with-email) |
 | **[spring-ai-getting-started/](spring-ai-getting-started/)** | A small Spring AI application that calls a model through the open-source gateway |
 | **[getting-started/](getting-started/)** | First-request scripts in Python and Node.js — basic chat, streaming, structured outputs, multi-provider |

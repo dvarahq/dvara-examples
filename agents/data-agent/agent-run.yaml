@@ -1,0 +1,29 @@
+# Data agent: runs read-only queries with an MCP server served by MCPRun, reached through the DVARA gateway.
+# See README.md in this folder.
+apiVersion: agentworks.dvarahq.com/v1alpha1
+kind: Runtime
+
+agents:
+  - file: agents/data-agent.yaml
+
+capabilityPacks:
+  - id: warehouse
+    version: 1.0.0
+    tools:
+      # The tool "run_query" of the gateway's MCP server "warehouse": {server}:{tool}:1.0.0, "_" becomes "-".
+      - tool: warehouse:run-query:1.0.0
+        effect: {resource: warehouse, action: read, risk: medium}
+
+deployments:
+  - name: data
+    environment: development
+    agent: data-agent
+    credentials:
+      dvara-gateway: env://dvara-gateway   # the gateway key, by reference only
+
+permissions:
+  - {tool: "warehouse:run-query:1.0.0", environment: development, resource: warehouse, action: read, maximumRisk: medium}
+
+callers:
+  keys:
+    - {name: me, secretEnv: CALLER_KEY_ME, role: operator}

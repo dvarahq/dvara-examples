@@ -1,0 +1,21 @@
+# The DVARA gateway reads this file once, when it starts. After a change: docker compose restart dvara-gateway
+
+workspaces:
+  - id: default
+    metadata:
+      pii.action: REDACT       # personal data is replaced before the model sees it
+      guardrail.action: BLOCK  # prompt injection and jailbreak attempts are refused
+
+api_keys:
+  - key_hash: ${DVARA_KEY_HASH}   # the key's fingerprint, never the key itself
+    name: agent-run
+    workspace: default
+
+a2a:
+  agents:
+    - agent_id: support-agent
+      endpoint_url: http://support-agent:8080/a2a/support-agent
+      # The caller's own key for the support agent travels with the call. The gateway stores no key for it.
+      auth_scheme: HTTP
+      auth_mode: DELEGATED
+      delegated_passthrough: true
