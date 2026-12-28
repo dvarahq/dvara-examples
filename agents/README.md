@@ -26,6 +26,7 @@ Start with `support-agent` or `approval-agent`: they have the fewest parts. Run 
 `AGENT_RUN_PORT` in `.env`.
 
 The files in this folder are under the MIT licence of this repository. The images have their own terms: AgentRun is
-free to use, except to offer it to others as a hosted or managed service (`/licenses/LICENSE` in the image).
+free for development, testing and evaluation, and production use needs a paid subscription from DVARA
+(sales@dvarahq.com). See `/licenses/LICENSE` in the image.
 
 These files are copied here at each AgentRun release, so please report a problem as an issue rather than a pull request.

@@ -13,15 +13,15 @@ you -> agent-run (front desk) -> dvara-gateway -> your model provider
 Every call to a model, a tool or another agent goes through the
 [open-source DVARA gateway](https://github.com/dvarahq/dvara-ai-gateway). It removes personal data before the model
 sees it, refuses prompt injection, and records each call. The agent runs on DVARA AgentRun, from the public image
-`ghcr.io/dvarahq/agent-run`. It is free to use, except to offer it to others as a hosted or managed service; its terms
-are in the image at `/licenses/LICENSE`.
+`ghcr.io/dvarahq/agent-run`. It is free for development, testing and evaluation. Production use
+needs a paid subscription from DVARA (sales@dvarahq.com). Its terms are in the image at `/licenses/LICENSE`.
 
 ## What you need
 
 - Docker with Docker Compose, and `openssl`. On Windows, use WSL.
 - An API key of OpenAI or Anthropic. The model provider charges for what the agent uses.
 
-You need no DVARA licence and no account with us.
+To try it you need no DVARA licence and no account with us.
 
 ## Run it
 

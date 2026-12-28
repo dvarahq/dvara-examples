@@ -45,7 +45,7 @@ services:
     restart: unless-stopped
 
   agent-run:
-    image: ${AGENT_RUN_IMAGE:-ghcr.io/dvarahq/agent-run:1.46.0}
+    image: ${AGENT_RUN_IMAGE:-ghcr.io/dvarahq/agent-run:1.47.0}
     ports:
       - "127.0.0.1:${AGENT_RUN_PORT:-8080}:8080"
     volumes:
@@ -69,7 +69,7 @@ services:
       - --agentworks.gateway.gateways.dvara.private-network=true
       - --agentworks.gateway.gateways.dvara.credential-ref=env://dvara-gateway
       - --agentworks.gateway.gateways.dvara.models[0].alias=agent-default
-      - --agentworks.gateway.gateways.dvara.models[0].model=${AGENT_MODEL:-gpt-6-luna}
+      - --agentworks.gateway.gateways.dvara.models[0].model=${AGENT_MODEL:-gpt-5.4-mini}
       - --agentworks.gateway.dvarahq.mcp.origin=http://dvara-gateway:8080
       - --agentworks.gateway.dvarahq.mcp.private-network=true
       - --agentworks.gateway.dvarahq.mcp.servers=warehouse
