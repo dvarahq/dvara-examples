@@ -2,8 +2,8 @@
 
 Reference configurations, compose files, and SDK integration samples for the [Dvara LLM Gateway](https://dvarahq.com).
 
-> These examples run on the open-source gateway `1.45.1`, and on Flightdeck and the enterprise gateway `1.45.0`.
-> The Kubernetes examples are still on `1.16.0`.
+> These examples run on the open-source gateway `1.47.0`, and on Flightdeck and the enterprise gateway `1.46.0`.
+> The Kubernetes examples install the Helm chart `1.46.0`.
 
 ## Contents
 
@@ -25,7 +25,7 @@ cd dvara-examples/docker-compose/multi-provider
 cp .env.example .env
 
 # Make a gateway API key. Keep the gw_... key: it is shown once.
-docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name dev --workspace default
+docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.47.0 --generate-key --name dev --workspace default
 
 # Edit .env: the sha256:... line goes in DVARA_KEY_HASH, the output of
 # `openssl rand -base64 32` in DVARA_AUDIT_HMAC_SECRET, and your key in OPENAI_API_KEY.
@@ -52,6 +52,7 @@ Each release of these examples is pinned to a specific Dvara LLM Gateway version
 
 | Examples release | Compatible Dvara version |
 |---|---|
+| `1.46.0` | Dvara `1.46.0` (open-source gateway `1.47.0`). Kubernetes: chart `1.46.0`. |
 | `1.45.0` | Dvara `1.45.0` (open-source gateway `1.45.1`). Kubernetes: `1.16.0`. |
 | `1.16.0` | Dvara `1.16.0` |
 | `1.14.0` | Dvara `1.14.0` |
@@ -68,6 +69,15 @@ Each release of these examples is pinned to a specific Dvara LLM Gateway version
 Older examples releases are listed on the [releases page](https://github.com/dvarahq/dvara-examples/releases).
 
 ## Changelog
+
+### 1.46.0
+
+- **Version bump.** The open-source gateway is `1.47.0`. Flightdeck and the enterprise gateway are `1.46.0`.
+- **The Kubernetes examples install the Helm chart `1.46.0`.** It runs the enterprise gateway, `dvara-ai-gateway-ent`.
+  It needs a licence, trial or production: [talk to us](https://dvarahq.com/pricing). Without one the gateway answers
+  `402 license_required`.
+- **Add models before the first call on Kubernetes too.** The steps are in [`kubernetes/README.md`](kubernetes/README.md).
+- **Every image is public.** You can pull each one with no account and no `docker login`.
 
 ### 1.45.0
 

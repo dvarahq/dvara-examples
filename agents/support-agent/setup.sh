@@ -7,7 +7,7 @@ if [ -e .env ]; then
   exit 1
 fi
 random() { openssl rand -hex 32; }
-made=$(docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name agent-run --workspace default 2>/dev/null)
+made=$(docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.47.0 --generate-key --name agent-run --workspace default 2>/dev/null)
 key=$(printf '%s\n' "$made" | grep -oE 'gw_[A-Za-z0-9_-]+' | head -n 1)
 hash=$(printf '%s\n' "$made" | grep -oE 'sha256:[0-9a-f]{64}' | head -n 1)
 if [ -z "$key" ] || [ -z "$hash" ]; then

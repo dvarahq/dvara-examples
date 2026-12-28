@@ -17,7 +17,7 @@ Each generated with `openssl rand -base64 32` except the license. `deploy.sh` mi
 
 | Secret (k8s key) | Purpose |
 |---|---|
-| `enterprise-license-key` | Signed `DVARA-…` envelope; validated at boot |
+| `enterprise-license-key` | Signed `DVARA-…` envelope. Required: trial or production, from DVARA ([talk to us](https://dvarahq.com/pricing)) |
 | `gateway-encryption-master-password` | AES-256-GCM key for `ENCRYPTED`-mode credentials — **loss is unrecoverable, escrow offline** |
 | `llm-gateway-server-api-key` | Bearer for `/actuator/gateway-status` |
 | `gateway-metrics-api-key` | Bearer for `/actuator/prometheus` — **must differ** from the above |
@@ -64,14 +64,14 @@ For stronger transport security than `sslmode=require`, download the DO CA cert 
 ```bash
 kubectl -n dvara get pods                                    # all Ready
 kubectl -n dvara port-forward svc/dvara-flightdeck 8090:8090 &
-open http://localhost:8090/                                  # /setup → tenant + API key
+open http://localhost:8090/                                  # /setup → workspace + API key, then add a model (../README.md, "After install")
 ```
 
-**Config hot-reload (the acceptance check):** create or edit a route in the Console, fire a request through the gateway, and confirm the new routing takes effect **without restarting any pod** (allow about 10 seconds) — proof the gateway picked up the change from Flightdeck.
+**Config hot-reload (the acceptance check):** add a model on the cluster's page in the Console (or change its routing), fire a request through the gateway, and confirm the change takes effect **without restarting any pod** (allow about 10 seconds) — proof the gateway picked up the change from Flightdeck.
 
 ## Pinning the image tag
 
-`deploy.sh` and `values-doks.yaml` default to a published GA tag (`1.16.0`). Never `:latest` in production (non-reproducible, no clean rollback). Browse tags at the [GHCR package page](https://github.com/orgs/dvarahq/packages?repo_name=dvara); set `IMAGE_TAG` / `CHART_VERSION` to match. Don't pin a tag that hasn't shipped — pods fail with `ImagePullBackOff`.
+`deploy.sh` and `values-doks.yaml` default to a published GA tag (`1.46.0`). Never `:latest` in production (non-reproducible, no clean rollback). Browse tags at the [GHCR package page](https://github.com/orgs/dvarahq/packages?repo_name=dvara); set `IMAGE_TAG` / `CHART_VERSION` to match. Don't pin a tag that hasn't shipped — pods fail with `ImagePullBackOff`.
 
 ## Related
 

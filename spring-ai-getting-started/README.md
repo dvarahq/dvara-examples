@@ -4,7 +4,7 @@ A Spring Boot app that sends its Spring AI chat calls through the open-source DV
 
 It runs with the gateway's bundled Mock provider, so you need no provider account. The Mock provider here answers with the text it received, which lets you see what a model would have been sent.
 
-Tested with Spring AI `2.0.2`, Spring Boot `4.1.2`, Java 25 and `ghcr.io/dvarahq/dvara-ai-gateway:1.45.1`.
+Tested with Spring AI `2.0.2`, Spring Boot `4.1.2`, Java 25 and `ghcr.io/dvarahq/dvara-ai-gateway:1.47.0`.
 
 ## What is in this folder
 
@@ -26,7 +26,7 @@ Tested with Spring AI `2.0.2`, Spring Boot `4.1.2`, Java 25 and `ghcr.io/dvarahq
 ## 1. Generate a DVARA API key
 
 ```bash
-docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 \
+docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.47.0 \
   --generate-key --name spring-ai-demo --workspace default
 ```
 

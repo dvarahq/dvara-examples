@@ -37,9 +37,9 @@ llmGatewayServer:
   replicaCount: 2          # zero-downtime rolling updates behind the DO LB
 
   image:
-    repository: ghcr.io/dvarahq/dvara-gateway
+    repository: ghcr.io/dvarahq/dvara-ai-gateway-ent
     # PIN in production. Empty defaults to Chart.appVersion. Use the
-    # published GA tag (e.g. 1.16.0). Never :latest.
+    # published GA tag (e.g. 1.46.0). Never :latest.
     tag: ""
     pullPolicy: IfNotPresent
 

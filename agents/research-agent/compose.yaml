@@ -23,7 +23,7 @@ services:
 
   # Every model, tool and agent call goes through the open-source DVARA gateway, which records it.
   dvara-gateway:
-    image: ghcr.io/dvarahq/dvara-ai-gateway:1.45.1
+    image: ghcr.io/dvarahq/dvara-ai-gateway:1.47.0
     volumes:
       - ./gateway.yaml:/app/gateway.yaml:ro
       - gateway-data:/var/lib/dvara
