@@ -1,4 +1,4 @@
-# Data agent: runs read-only queries with an MCP server served by MCPRun, reached through the DVARA gateway.
+# Data agent: runs read-only queries with the MCP server in tools/warehouse.py, reached through the DVARA gateway.
 # See README.md in this folder.
 apiVersion: agentworks.dvarahq.com/v1alpha1
 kind: Runtime

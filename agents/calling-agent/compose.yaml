@@ -27,7 +27,7 @@ services:
 
   # The second agent. Only the gateway can reach it.
   support-agent:
-    image: ${AGENT_RUN_IMAGE:-ghcr.io/dvarahq/agent-run:1.46.0}
+    image: ${AGENT_RUN_IMAGE:-ghcr.io/dvarahq/agent-run:1.47.0}
     volumes:
       - ./support-agent/agent-run.yaml:/etc/agentworks/agent-run.yaml:ro
       - ./support-agent/agents:/etc/agentworks/agents:ro
@@ -51,7 +51,7 @@ services:
       - --agentworks.gateway.gateways.dvara.private-network=true
       - --agentworks.gateway.gateways.dvara.credential-ref=env://dvara-gateway
       - --agentworks.gateway.gateways.dvara.models[0].alias=agent-default
-      - --agentworks.gateway.gateways.dvara.models[0].model=${AGENT_MODEL:-gpt-6-luna}
+      - --agentworks.gateway.gateways.dvara.models[0].model=${AGENT_MODEL:-gpt-5.4-mini}
       - --agentworks.a2a.exposures.support-agent.environment=development
       - --agentworks.a2a.exposures.support-agent.deployment=support
       - --agentworks.a2a.exposures.support-agent.url=http://support-agent:8080/a2a/support-agent
@@ -71,7 +71,7 @@ services:
     restart: unless-stopped
 
   agent-run:
-    image: ${AGENT_RUN_IMAGE:-ghcr.io/dvarahq/agent-run:1.46.0}
+    image: ${AGENT_RUN_IMAGE:-ghcr.io/dvarahq/agent-run:1.47.0}
     ports:
       - "127.0.0.1:${AGENT_RUN_PORT:-8080}:8080"
     volumes:
@@ -95,7 +95,7 @@ services:
       - --agentworks.gateway.gateways.dvara.private-network=true
       - --agentworks.gateway.gateways.dvara.credential-ref=env://dvara-gateway
       - --agentworks.gateway.gateways.dvara.models[0].alias=agent-default
-      - --agentworks.gateway.gateways.dvara.models[0].model=${AGENT_MODEL:-gpt-6-luna}
+      - --agentworks.gateway.gateways.dvara.models[0].model=${AGENT_MODEL:-gpt-5.4-mini}
       - --agentworks.gateway.dvarahq.a2a.origin=http://dvara-gateway:8080/a2a
       - --agentworks.gateway.dvarahq.a2a.private-network=true
     depends_on:
