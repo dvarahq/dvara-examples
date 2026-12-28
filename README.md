@@ -5,6 +5,8 @@ Reference configurations, compose files, and SDK integration samples for the [Dv
 > These examples run on the open-source gateway `1.47.0`, and on Flightdeck and the enterprise gateway `1.46.0`.
 > The Kubernetes examples install the Helm chart `1.46.0`.
 
+The gateway itself is open source under Apache 2.0: **[dvarahq/dvara](https://github.com/dvarahq/dvara)**. To run it on its own, follow the [open-source quickstart](https://dvarahq.com/docs/open-source-quickstart).
+
 ## Contents
 
 | Directory | Description |
