@@ -28,7 +28,7 @@ routes:
       - provider: anthropic
 
 # One key per workspace. Make each key and its fingerprint with:
-#   docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name prod-key --workspace production
+#   docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.47.0 --generate-key --name prod-key --workspace production
 api_keys:
   - key_hash: ${PROD_KEY_HASH}      # sha256:..., never the key itself
     name: prod-key

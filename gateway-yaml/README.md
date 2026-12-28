@@ -15,7 +15,7 @@ Five configurations for the open-source gateway, and one start-up file for Fligh
 
 ```bash
 # 1. Make a key. Keep the gw_... line for your calls; the sha256:... line goes in DVARA_KEY_HASH.
-docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name dev-key --workspace default
+docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.47.0 --generate-key --name dev-key --workspace default
 
 # 2. Start the gateway with the sample.
 export DVARA_KEY_HASH="sha256:<from step 1>"
@@ -23,7 +23,7 @@ export OPENAI_API_KEY="sk-..."
 docker run --rm -p 8080:8080 \
   -v "$PWD/gateway.openai.yaml:/app/gateway.yaml:ro" \
   -e DVARA_KEY_HASH -e OPENAI_API_KEY \
-  ghcr.io/dvarahq/dvara-ai-gateway:1.45.1
+  ghcr.io/dvarahq/dvara-ai-gateway:1.47.0
 ```
 
 `gateway.multi-provider.yaml` and `gateway.full.yaml` have two keys, so make two and set `PROD_KEY_HASH`

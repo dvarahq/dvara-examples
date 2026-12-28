@@ -29,7 +29,7 @@ cd multi-provider
 cp .env.example .env
 
 # 1. Make a gateway API key. Keep the gw_... key: it is shown once.
-docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.45.1 --generate-key --name dev --workspace default
+docker run --rm ghcr.io/dvarahq/dvara-ai-gateway:1.47.0 --generate-key --name dev --workspace default
 
 # 2. Edit .env: put the sha256:... line in DVARA_KEY_HASH, the output of
 #    `openssl rand -base64 32` in DVARA_AUDIT_HMAC_SECRET, and your provider keys.
@@ -124,12 +124,12 @@ The images are public on GitHub Container Registry. You can pull them with no ac
 
 | Image | Used by | Licence |
 |---|---|---|
-| `ghcr.io/dvarahq/dvara-ai-gateway:1.45.1` | `multi-provider/`, `ollama/` | None. Open source. |
-| `ghcr.io/dvarahq/dvara-ai-gateway-ent:1.45.0` | `quick-start/`, `mcp-quickstart/`, `with-email/` | Needed |
-| `ghcr.io/dvarahq/dvara-flightdeck:1.45.0` | `quick-start/`, `mcp-quickstart/`, `with-email/` | Needed |
+| `ghcr.io/dvarahq/dvara-ai-gateway:1.47.0` | `multi-provider/`, `ollama/` | None. Open source. |
+| `ghcr.io/dvarahq/dvara-ai-gateway-ent:1.46.0` | `quick-start/`, `mcp-quickstart/`, `with-email/` | Needed |
+| `ghcr.io/dvarahq/dvara-flightdeck:1.46.0` | `quick-start/`, `mcp-quickstart/`, `with-email/` | Needed |
 
 `dvara-ai-gateway-ent` used to be called `dvara-gateway`. If a file of yours still names the old image,
-change it: the old name will be removed.
+change it: the old name is being removed.
 
 ### Platform
 
@@ -137,7 +137,7 @@ The images are multi-architecture (`linux/amd64` and `linux/arm64`) since 1.14.0
 
 To force the amd64 image on an arm64 host, set `DOCKER_DEFAULT_PLATFORM=linux/amd64` before `docker compose up`. It then runs under emulation, and the first start is slower.
 
-Tags: `latest` (current release) or a version tag (e.g. `1.45.0`).
+Tags: `latest` (current release) or a version tag (e.g. `1.46.0`).
 
 ## Documentation
 

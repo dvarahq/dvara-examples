@@ -52,7 +52,7 @@ amd64, set `DOCKER_DEFAULT_PLATFORM=linux/amd64`; it then runs under emulation, 
    `http://localhost:8060/mcp` that speaks Streamable HTTP. It has three tools:
    `get_order_status`, `lookup_customer` (its result carries PII) and `delete_customer`
    (irreversible).
-3. **Starts PostgreSQL, Flightdeck and the gateway** (`docker-compose.yml`, DVARA 1.45.0).
+3. **Starts PostgreSQL, Flightdeck and the gateway** (`docker-compose.yml`, DVARA 1.46.0).
    Flightdeck reads `bootstrap.yaml` on first boot and creates the `quickstart` workspace. It also
    registers the gateway's cluster, `main`, and the gateway joins it.
 4. **Creates the Flightdeck owner, signs in, gives the `main` environment to the workspace and

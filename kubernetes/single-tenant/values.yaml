@@ -19,8 +19,9 @@
 #   export DVARA_ACTUATOR_API_KEY=$(openssl rand -base64 32)
 #   export DVARA_ACTUATOR_METRICS_API_KEY=$(openssl rand -base64 32)
 #   [ "$DVARA_ACTUATOR_API_KEY" != "$DVARA_ACTUATOR_METRICS_API_KEY" ] && echo OK || echo "MUST DIFFER — regenerate"
-#   # Optional. Without a licence every feature runs, limited to 3 workspaces
-#   # and 100,000 calls a month, for non-production use.
+#   # Required. Without a licence Flightdeck opens only its Licence page and
+#   # the gateway answers 402 license_required. Trial or production licence:
+#   # https://dvarahq.com/pricing
 #   export DVARA_LICENSE_KEY=DVARA-…
 #
 #   # 2. Provision a PostgreSQL 16 instance reachable from the cluster
@@ -32,7 +33,7 @@
 #
 #   # 3. Install (chart published at oci://ghcr.io/dvarahq/charts/dvara):
 #   helm install dvara oci://ghcr.io/dvarahq/charts/dvara \
-#     --version 1.16.0 \
+#     --version 1.46.0 \
 #     --namespace dvara \
 #     --values ./values.yaml \
 #     --set "secrets.enterpriseLicenseKey=$DVARA_LICENSE_KEY" \
@@ -70,7 +71,7 @@ llmGatewayServer:
   replicaCount: 1
 
   image:
-    repository: ghcr.io/dvarahq/dvara-gateway
+    repository: ghcr.io/dvarahq/dvara-ai-gateway-ent
     # Pin in production. Defaults to Chart.appVersion if unset. Use the GA tag.
     tag: ""
     pullPolicy: IfNotPresent

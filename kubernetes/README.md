@@ -1,9 +1,10 @@
 # Kubernetes — Helm chart reference values
 
-> **These examples install 1.16.0.** That release runs without a licence, for non-production use. They will
-> move to the current release when a Helm chart with the new image names is published. From 1.26.0
-> Flightdeck needs a licence. For the current release, use
-> [`../docker-compose/`](../docker-compose/).
+> **These examples install the Helm chart 1.46.0.** It runs Flightdeck and the enterprise gateway,
+> `ghcr.io/dvarahq/dvara-ai-gateway-ent`, both at 1.46.0. **They need a licence**, trial or production:
+> [talk to us](https://dvarahq.com/pricing). Without one Flightdeck opens only its Licence page, and the gateway
+> answers every call with `402 license_required`. To try DVARA without a licence, run an open-source stack from
+> [`../docker-compose/`](../docker-compose/README.md#run-an-open-source-stack).
 
 Two reference `values.yaml` files that consume the published DVARA Helm chart at `oci://ghcr.io/dvarahq/charts/dvara`.
 
@@ -25,12 +26,12 @@ spool, config snapshot and certificate, and makes the gateway a StatefulSet.
 1. **Kubernetes 1.28+** (chart `kubeVersion: ">=1.28.0-0"`)
 2. **Helm 3.8+** (OCI registry support — older Helm versions can't `helm pull` from OCI)
 3. **PostgreSQL 16** instance reachable from Flightdeck. Not bundled by the chart; bring your own (managed cloud, self-hosted, etc.).
-4. **A DVARA licence, optional.** Without one every feature runs, limited to 3 workspaces and 100,000 calls a month, for non-production use. A production-signed `DVARA-…` licence from your account team lifts the limits; a locally-minted test envelope will NOT validate.
+4. **A DVARA licence, trial or production.** Ask for one: [talk to us](https://dvarahq.com/pricing). Without one Flightdeck opens only its Licence page, and the gateway answers every call with `402 license_required`. A locally-minted test envelope will NOT validate.
 5. **These secrets** at install time (generate each with `openssl rand -base64 32`):
 
 | Secret | Purpose |
 |---|---|
-| `secrets.enterpriseLicenseKey` | Optional. The `DVARA-…` licence, copied into Flightdeck's licence store once, when it is empty. Renew it on the Licence page. |
+| `secrets.enterpriseLicenseKey` | The `DVARA-…` licence, copied into Flightdeck's licence store once, when it is empty. Renew it on the Licence page. |
 | `secrets.gatewayEncryptionMasterPassword` | AES-256-GCM key for `ENCRYPTED`-mode provider credentials. **Loss is unrecoverable** — escrow offline (password manager + printed copy in a safe). |
 | `secrets.auditHmacSecret` | Signs the audit chain. The same value on every process; refused on production profiles when blank or a placeholder. |
 | `secrets.llmGatewayServerApiKey` | Bearer for `/actuator/gateway-status` + every authenticated `/actuator/*` path EXCEPT prometheus. Required on rc24+; chart still installs without it (boot WARNs) but the License Console will be dark. |
@@ -42,11 +43,11 @@ Chart is published as an OCI artifact:
 
 ```bash
 # Verify (Helm 3.8+):
-helm show chart oci://ghcr.io/dvarahq/charts/dvara --version 1.16.0
+helm show chart oci://ghcr.io/dvarahq/charts/dvara --version 1.46.0
 
 # Install (single-tenant example):
 helm install dvara oci://ghcr.io/dvarahq/charts/dvara \
-  --version 1.16.0 \
+  --version 1.46.0 \
   --namespace dvara \
   --values ./single-tenant/values.yaml \
   --set "secrets.enterpriseLicenseKey=$DVARA_LICENSE_KEY" \
@@ -74,9 +75,14 @@ kubectl port-forward -n dvara svc/dvara-flightdeck 8090:8090
 Open `http://localhost:8090/`:
 1. Walk `/setup` to create the founding platform owner
 2. Console → Workspaces → New workspace
-3. Portal → API Keys → New key (plaintext shown once; copy it)
-4. Portal → Credentials → Add credential (BYOK — paste the upstream provider key; AES-256-GCM at rest)
-5. `curl -H "Authorization: Bearer gw_…" http://<gateway-server-host>:8080/v1/chat/completions -d '{"model":"…","messages":[…]}'`
+3. Environments → give the cluster's environment to the workspace. Until then the gateway accepts none of its keys.
+4. In the workspace: API Keys → New key (plaintext shown once; copy it)
+5. Credentials → Add credential (BYOK — paste the upstream provider key; AES-256-GCM at rest)
+6. Add the models you will call. A gateway serves only the models its cluster lists, and a new cluster lists none:
+   every call is refused with `model_not_on_cluster` until you add one. Release the model on the provider's
+   **Models** page, then add it to the **Models** table of the cluster. Details:
+   [Run a stack with Flightdeck](../docker-compose/README.md#run-a-stack-with-flightdeck), step 4.
+7. `curl -H "Authorization: Bearer gw_…" http://<gateway-server-host>:8080/v1/chat/completions -d '{"model":"…","messages":[…]}'`
 
 ## Probes — why no `/status`
 

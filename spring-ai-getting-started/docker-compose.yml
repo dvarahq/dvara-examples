@@ -14,7 +14,7 @@
 
 services:
   dvara-gateway:
-    image: ghcr.io/dvarahq/dvara-ai-gateway:1.45.1
+    image: ghcr.io/dvarahq/dvara-ai-gateway:1.47.0
     ports:
       - "${DVARA_PORT:-8080}:8080"
     volumes:
